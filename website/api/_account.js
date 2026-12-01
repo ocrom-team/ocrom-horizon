@@ -1,5 +1,5 @@
 /**
- * @fileoverview Shared account logic for Neocrom Horizon Vercel account system.
+ * @fileoverview Shared account logic for Ocrom Horizon Vercel account system.
  * Single source of truth: accounts (email + password hash), verification state
  * (email, phone, TOTP/2FA), sessions, and entitlements (store downloads).
  *

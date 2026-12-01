@@ -1,6 +1,6 @@
 /**
- * @fileoverview Neocrom Horizon Account & Cloud Sync Engine
- * Synchronizes selected browser data with Neocrom ID using encrypted snapshots.
+ * @fileoverview Ocrom Horizon Account & Cloud Sync Engine
+ * Synchronizes selected browser data with Ocrom ID using encrypted snapshots.
  * Explicitly configured personal sync providers are supported for existing profiles.
  */
 

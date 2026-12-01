@@ -1,5 +1,5 @@
 /**
- * @fileoverview Neocrom Horizon Cloud Sync API - Vercel Serverless Endpoint
+ * @fileoverview Ocrom Horizon Cloud Sync API - Vercel Serverless Endpoint
  * Encrypted bookmark/settings synchronization with conflict resolution.
  * Auth state is shared with /api/account via the shared _account.js module.
  *

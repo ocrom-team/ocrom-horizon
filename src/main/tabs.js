@@ -674,7 +674,7 @@ export class TabManager extends EventEmitter {
       writeFileSync(temporary, JSON.stringify(payload), 'utf8');
       renameSync(temporary, this.filePath);
     } catch (error) {
-      console.warn('[Neocrom Horizon] Session could not be saved.', error.message);
+      console.warn('[Ocrom Horizon] Session could not be saved.', error.message);
     }
   }
 

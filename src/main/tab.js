@@ -144,7 +144,7 @@ export class Tab {
           const payload = JSON.parse(text.slice('__HORIZON_READER_ACTION__:'.length));
           this.events.emit('readerAction', payload);
         } catch (e) {
-          console.warn('[Neocrom Horizon] Error parsing reader action:', e);
+          console.warn('[Ocrom Horizon] Error parsing reader action:', e);
         }
       }
     });
@@ -272,7 +272,7 @@ export class Tab {
     this.url = value;
     this.readerActive = false;
     return this.contents.loadURL(value).catch((error) => {
-      console.warn('[Neocrom Horizon] Page could not be opened.', value, error?.message ?? error);
+      console.warn('[Ocrom Horizon] Page could not be opened.', value, error?.message ?? error);
       return null;
     });
   }

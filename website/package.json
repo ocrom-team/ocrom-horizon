@@ -1,6 +1,6 @@
 {
-  "name": "neocrom-horizon-website",
+  "name": "ocrom-horizon-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Neocrom Horizon marketing/download website (Vercel)"
+  "description": "Ocrom Horizon marketing/download website (Vercel)"
 }

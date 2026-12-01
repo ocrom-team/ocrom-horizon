@@ -6,6 +6,13 @@ import { EventEmitter } from 'node:events';
 import { SCHEMA, buildDefaults } from './schema.js';
 
 const app = typeof electron === 'object' && electron !== null ? electron.app : null;
+if (typeof app?.getPath === 'function' && typeof app?.setPath === 'function') {
+  const currentUserData = app.getPath('userData');
+  const appData = app.getPath('appData');
+  const legacyUserData = [join(appData, 'Neocrom Horizon'), join(appData, 'neocrom-horizon')]
+    .find((path) => path !== currentUserData && existsSync(path));
+  if (!existsSync(currentUserData) && legacyUserData) app.setPath('userData', legacyUserData);
+}
 const getUserDataPath = () => (typeof app?.getPath === 'function' ? app.getPath('userData') : join(tmpdir(), 'neocrom-horizon-data'));
 
 const FILE_NAME = 'settings.json';
@@ -23,10 +30,16 @@ const previousPalette = {
   darkBackground: '#12141a', darkSurface: '#1a1d26', darkText: '#e6e9f2',
   lightBackground: '#f2f3f7', lightSurface: '#ffffff', lightText: '#161923',
 };
+const previousOcromPalette = {
+  accent: '#ffd5b0', accentContrast: '#17131f',
+  darkBackground: '#17131f', darkSurface: '#211a2c', darkText: '#fff1e8',
+  lightBackground: '#f8f2ed', lightSurface: '#fffaf6', lightText: '#2b2035',
+};
+
 const monochromePalette = {
-  accent: '#bdbdbd', accentContrast: '#ffffff',
+  accent: '#f8f8f8', accentContrast: '#090909',
   darkBackground: '#090909', darkSurface: '#141414', darkText: '#f8f8f8',
-  lightBackground: '#f4f4f4', lightSurface: '#ffffff', lightText: '#111111',
+  lightBackground: '#f8f8f8', lightSurface: '#ffffff', lightText: '#111111',
 };
 
 function deepGet(object, path) {
@@ -111,7 +124,7 @@ export class Settings extends EventEmitter {
       if (parsed && typeof parsed === 'object' && deepGet(parsed, 'general.hasRunBefore') === undefined) {
         deepSet(parsed, 'general.hasRunBefore', true);
       }
-      for (const palette of [previousPalette, monochromePalette]) {
+      for (const palette of [previousPalette, previousOcromPalette, monochromePalette]) {
         if (Object.entries(palette).every(([key, color]) => parsed.appearance?.[key] === color)) {
           for (const key of Object.keys(palette)) delete parsed.appearance[key];
           break;
@@ -137,7 +150,7 @@ export class Settings extends EventEmitter {
         if (value !== undefined) deepSet(this.data, definition.key, value);
       }
     } catch (error) {
-      console.warn('[Neocrom Horizon] Settings file could not be read, using defaults.', error.message);
+      console.warn('[Ocrom Horizon] Settings file could not be read, using defaults.', error.message);
     }
   }
 
@@ -152,7 +165,7 @@ export class Settings extends EventEmitter {
       writeFileSync(temporary, JSON.stringify(this.data, null, 2), 'utf8');
       renameSync(temporary, this.filePath);
     } catch (error) {
-      console.warn('[Neocrom Horizon] Settings could not be written.', error.message);
+      console.warn('[Ocrom Horizon] Settings could not be written.', error.message);
     }
   }
 

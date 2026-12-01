@@ -59,9 +59,9 @@ function applyTheme() {
   document.documentElement.dataset.animations = value('appearance.animations', true) ? 'on' : 'off';
 
   const root = document.documentElement.style;
-  const accent = value('appearance.accent', '#ffd5b0');
-  const onAccent = value('appearance.accentContrast', '#17131f');
-  if (accent === '#ffd5b0' && onAccent === '#17131f') {
+  const accent = value('appearance.accent', '#f8f8f8');
+  const onAccent = value('appearance.accentContrast', '#090909');
+  if (accent === '#f8f8f8' && onAccent === '#090909') {
     root.removeProperty('--accent');
     root.removeProperty('--onAccent');
   } else {

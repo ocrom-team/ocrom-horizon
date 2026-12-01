@@ -1,4 +1,4 @@
-# Neocrom Horizon
+# Ocrom Horizon
 
 Ein schneller, sicherer und frei anpassbarer Browser (Electron/Chromium).
 
@@ -17,12 +17,12 @@ Ein schneller, sicherer und frei anpassbarer Browser (Electron/Chromium).
 - Passwort-Manager (Zero-Knowledge AES-GCM Vault)
 - Extension-Support (MV3) + eigenes Extension SDK (`@neocrom/horizon-sdk`)
 - Automatische Updates über GitHub Releases
-- Direktzugriff auf Marketplace, Community, Bibliothek und Pulse von der Startseite und aus dem Neocrom-Menü neben der Adressleiste
+- Direktzugriff auf Marketplace, Community, Bibliothek und Pulse von der Startseite und aus dem Ocrom-Menü neben der Adressleiste
 
 ## Repository-Struktur
 
 ```
-Neocrom Horizon/
+Ocrom Horizon/
 ├── src/            # Browser-Quellcode (main, preload, ui, extensions)
 ├── sdk/            # Extension SDK + Tests
 ├── examples/       # Beispiel-Extensions

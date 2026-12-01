@@ -1,11 +1,11 @@
 {
-  "name": "neocrom-horizon",
-  "productName": "Neocrom Horizon",
-  "version": "1.49.0",
+  "name": "ocrom-horizon",
+  "productName": "Ocrom Horizon",
+  "version": "1.50.0",
   "description": "Ocrom Horizon — a private, customizable browser connected to Ocrom ID.",
   "main": "src/main/main.js",
   "type": "module",
-  "author": "Neocrom",
+  "author": "Ocrom",
   "license": "MIT",
   "private": true,
   "engines": {
@@ -30,8 +30,8 @@
   },
   "build": {
     "appId": "pro.neocrom.horizon",
-    "productName": "Neocrom Horizon",
-    "artifactName": "Neocrom-Horizon-Setup-${version}.${ext}",
+    "productName": "Ocrom Horizon",
+    "artifactName": "Ocrom-Horizon-Setup-${version}.${ext}",
     "publish": {
       "provider": "github",
       "owner": "ocrom-team",
@@ -73,14 +73,13 @@
     },
     "nsis": {
       "oneClick": true,
-      "shortcutName": "Ocrom Horizon",
       "perMachine": false,
       "allowElevation": false,
       "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Neocrom Horizon",
-      "uninstallDisplayName": "Neocrom Horizon",
+      "shortcutName": "Ocrom Horizon",
+      "uninstallDisplayName": "Ocrom Horizon",
       "deleteAppDataOnUninstall": false,
       "runAfterFinish": true,
       "installerIcon": "build/icons/icon.ico",
