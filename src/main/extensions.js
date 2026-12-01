@@ -454,7 +454,7 @@ export class ExtensionManager {
     return this.loadAll();
   }
 
-  async install(directory) {
+  async install(directory, { id: requestedId } = {}) {
     const path = isAbsolute(directory) ? directory : join(directory);
     if (!existsSync(path)) throw new Error('pathMissing');
     if (!statSync(path).isDirectory()) throw new Error('notADirectory');
@@ -463,7 +463,8 @@ export class ExtensionManager {
     validateExtension(manifest, path);
     if (!manifest.name) throw new Error('nameMissing');
 
-    const id = manifest.name.toLowerCase().replace(/[^a-z0-9]+/g, '') || basename(path).toLowerCase();
+    const id = requestedId || manifest.name.toLowerCase().replace(/[^a-z0-9]+/g, '') || basename(path).toLowerCase();
+    if (requestedId && (!/^community-[a-f0-9]{32}$/.test(requestedId) || this.installed.has(requestedId))) throw new Error('extensionAlreadyInstalled');
     this.installed.set(id, {
       id,
       path,

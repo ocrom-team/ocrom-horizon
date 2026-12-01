@@ -7,12 +7,12 @@
     "menuDescription": "See the latest highlights",
     "title": "Good to see you.",
     "intro": "Discover what's changed in Ocrom Horizon.",
-    "identityTitle": "Calendar and tasks",
-    "identityDescription": "Open your Ocrom services directly from the Ocrom menu.",
-    "appearanceTitle": "What's new at a glance",
-    "appearanceDescription": "Discover highlights and revisit them any time from the Ocrom menu.",
+    "identityTitle": "Your Ocrom in one place",
+    "identityDescription": "Open Ocrom ID and your services directly from the Ocrom menu.",
+    "appearanceTitle": "A clearer menu",
+    "appearanceDescription": "Frequently used actions and other tools are now organized into groups.",
     "storeTitle": "Your Horizon, your style",
-    "storeDescription": "The store now shows connection status and lets you retry.",
+    "storeDescription": "Install published community extensions directly from the store.",
     "done": "Got it"
   },
   "ecosystem": {
@@ -85,6 +85,14 @@
     "qrCode": "Page QR code"
   },
   "menu": {
+    "browseTitle": "Your browser",
+    "groupLibrary": "Saved",
+    "groupTabs": "Organize tabs",
+    "groupPrivacy": "Account & privacy",
+    "groupTools": "Tools & extensions",
+    "groupHelp": "Help & information",
+    "groupPage": "More page actions",
+    "groupManage": "Manage tabs",
     "newTab": "New tab",
     "privateTab": "Private tab",
     "privateTabDesc": "Keeps no history and no cookies",
@@ -1455,6 +1463,7 @@
     "sortByName": "Name"
   },
   "store": {
+    "communityInstallFailed": "The extension could not be installed. Please try again.",
     "loading": "Loading the store…",
     "catalogUnavailable": "The store could not be loaded.",
     "communityUnavailable": "Ocrom community content is unavailable right now. Your local content is still available.",

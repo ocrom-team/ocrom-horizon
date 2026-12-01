@@ -7,6 +7,7 @@ import { allTabs } from './tabs.js';
 import { toast } from './toast.js';
 import { openQrCode, openTabGroups } from './panels.js';
 import { ecosystem, horizonGuide } from './ecosystem.js';
+import { get } from './store.js';
 
 const api = () => window.horizon;
 
@@ -18,7 +19,17 @@ export function openEcosystem() {
     onClose: () => trigger.setAttribute('aria-expanded', 'false'),
     render: (card) => {
       const privateMode = Boolean(currentTab()?.privateMode);
+      card.classList.add('ocromMenu');
       card.append(section('ecosystem.title'));
+      if (!privateMode) {
+        const session = get('account.session');
+        const connected = session?.provider === 'neocrom' && Boolean(session?.user);
+        const name = session?.user?.displayName || session?.user?.name || session?.user?.handle;
+        card.append(row({ iconName: 'user', title: t('ecosystem.accountTitle'),
+          subtitle: connected ? (name || t('account.connected')) : t('ecosystem.connect'),
+          onSelect: () => { closePopup(); window.dispatchEvent(new CustomEvent('horizon:openpanel', { detail: { panel: 'account' } })); },
+        }), separator());
+      }
       for (const { id, icon: glyph, url } of ecosystem) {
         const brandMark = glyph.endsWith('.svg');
         card.append(row({
@@ -32,24 +43,94 @@ export function openEcosystem() {
           },
         }));
       }
+      card.append(separator(), row({ iconName: 'puzzle', title: t('menu.store'), subtitle: t('menu.storeDesc'),
+        onSelect: () => { closePopup(); window.dispatchEvent(new CustomEvent('horizon:openstore')); },
+      }));
       card.append(separator(), row({
         iconName: 'sparkles', title: t('whatsNew.menu'), subtitle: t('whatsNew.menuDescription'),
         onSelect: () => { closePopup(); window.dispatchEvent(new CustomEvent('horizon:whatsnew')); },
       }));
-      if (!privateMode) {
-        card.append(separator(), row({
-          iconName: 'user',
-          title: t('ecosystem.accountTitle'),
-          onSelect: () => {
-            closePopup();
-            window.dispatchEvent(new CustomEvent('horizon:openpanel', { detail: { panel: 'account' } }));
-          },
-        }));
-      }
     },
   });
   trigger.setAttribute('aria-expanded', String(Boolean(menu)));
   menu?.querySelector('button')?.focus();
+}
+
+function organizeMainMenu(card) {
+  card.classList.add('organizedMenu');
+  const rows = [...card.querySelectorAll(':scope > .row')];
+  const take = keys => keys.flatMap(key => {
+    const node = rows.find(item => item.querySelector('.rowTitle')?.textContent === t(key));
+    if (!node) return [];
+    rows.splice(rows.indexOf(node), 1);
+    return [node];
+  });
+  const zoom = card.querySelector(':scope > .menuZoomRow');
+  const primary = take(['menu.newTab', 'menu.privateTab', 'menu.history', 'menu.bookmarks', 'menu.downloads', 'menu.settings']);
+  const groups = [
+    ['menu.groupLibrary', 'bookmark', ['menu.readingList', 'menu.notes', 'menu.showBookmarksBar']],
+    ['menu.groupTabs', 'tabs', ['menu.tabStash', 'menu.tabGroups', 'tabGroups.groupByDomain', 'menu.sortByTitle', 'menu.sortByDomain', 'menu.ungroupAllTabs', 'menu.copyAllTabsMarkdown', 'menu.copyAllTabsUrls', 'menu.copyAllTabsJson', 'menu.focusAudibleTab', 'menu.openClipboardUrls', 'menu.closeUngroupedTabs']],
+    ['menu.groupPrivacy', 'shield', ['menu.account', 'menu.passwords', 'menu.sitePermissions', 'menu.clearBrowsingData']],
+    ['menu.groupTools', 'gear', ['menu.store', 'menu.extensions', 'menu.mediaControls', 'menu.capturePage', 'menu.qrCode', 'menu.taskManager', 'menu.shortcuts', 'menu.commandPalette']],
+    ['menu.groupHelp', 'info', ['menu.checkForUpdates', 'menu.userGuide', 'menu.about']],
+  ].map(([label, glyph, keys]) => ({ label, glyph, nodes: take(keys) }));
+  card.replaceChildren();
+  card.append(el('div', { class: 'organizedMenuHeader' }, [el('strong', { text: 'Ocrom Horizon' }), el('span', { text: t('menu.browseTitle') })]));
+  card.append(...primary);
+  if (zoom) card.append(zoom);
+  for (const group of groups) {
+    if (!group.nodes.length) continue;
+    const details = el('details', { class: 'menuGroup' });
+    details.append(el('summary', { class: 'menuGroupSummary' }, [
+      el('span', { class: 'rowIcon', html: icon(group.glyph) }),
+      el('span', { class: 'menuGroupTitle', text: t(group.label) }),
+      el('span', { class: 'menuGroupChevron', html: icon('chevronDown') }),
+    ]), el('div', { class: 'menuGroupItems' }, group.nodes));
+    card.append(details);
+  }
+  if (rows.length) card.append(...rows);
+}
+
+function organizeTabMenu(card) {
+  card.classList.add('organizedMenu');
+  const children = [...card.children];
+  const parts = [];
+  let current = null;
+  for (const node of children) {
+    if (node.classList.contains('popupSection')) {
+      current = { title: node.textContent, nodes: [] };
+      parts.push(current);
+    } else if (node.classList.contains('row') && current) {
+      const title = node.querySelector('.rowTitle')?.textContent;
+      if (title === t('menu.sleepOtherTabs')) {
+        current = { title: t('menu.groupTabs'), nodes: [] }; parts.push(current);
+      } else if (title === t('menu.closeOthers')) {
+        current = { title: t('menu.groupManage'), nodes: [] }; parts.push(current);
+      }
+      current.nodes.push(node);
+    }
+  }
+  card.replaceChildren();
+  const first = parts.shift();
+  if (first) {
+    card.append(el('div', { class: 'organizedMenuHeader' }, [el('strong', { text: first.title })]));
+    card.append(...first.nodes.splice(0, 4));
+    if (first.nodes.length) parts.unshift({ title: t('menu.groupPage'), nodes: first.nodes });
+  }
+  for (const part of parts) {
+    const close = part.nodes.find(node => node.querySelector('.rowTitle')?.textContent === t('menu.close'));
+    if (close) { part.nodes.splice(part.nodes.indexOf(close), 1); card.append(close); break; }
+  }
+  for (const part of parts) {
+    if (!part.nodes.length) continue;
+    const details = el('details', { class: 'menuGroup' });
+    details.append(el('summary', { class: 'menuGroupSummary' }, [
+      el('span', { class: 'rowIcon', html: icon('more') }),
+      el('span', { class: 'menuGroupTitle', text: part.title }),
+      el('span', { class: 'menuGroupChevron', html: icon('chevronDown') }),
+    ]), el('div', { class: 'menuGroupItems' }, part.nodes));
+    card.append(details);
+  }
 }
 
 function zoomRow() {
@@ -333,6 +414,7 @@ export function openMainMenu() {
           onSelect: () => window.dispatchEvent(new CustomEvent('horizon:opensettings', {})),
         }),
       );
+      organizeMainMenu(card);
     },
   });
 }
@@ -599,6 +681,7 @@ export function openTabMenu(tab, x, y) {
           onSelect: () => api().tabs.close(tab.id),
         }),
       );
+      organizeTabMenu(card);
     },
   });
 }

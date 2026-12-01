@@ -4,6 +4,14 @@ All notable changes to Ocrom Horizon are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.52.0] - 2026-12-01
+
+### Added
+- Install published community extensions directly from the Ocrom Store after reviewing their permissions.
+
+### Changed
+- Organize browser and tab menus into clearer sections and bring Ocrom ID and services together.
+
 ## [1.51.0] - 2026-12-01
 
 ### Added

@@ -7,12 +7,12 @@
     "menuDescription": "Die neuesten Highlights ansehen",
     "title": "Schön, dass du da bist.",
     "intro": "Entdecke, was sich in Ocrom Horizon verändert hat.",
-    "identityTitle": "Kalender und Aufgaben",
-    "identityDescription": "Öffne deine Ocrom-Dienste direkt über das Ocrom-Menü.",
-    "appearanceTitle": "Neuigkeiten auf einen Blick",
-    "appearanceDescription": "Entdecke neue Highlights und öffne sie jederzeit erneut im Ocrom-Menü.",
+    "identityTitle": "Dein Ocrom an einem Ort",
+    "identityDescription": "Öffne Ocrom ID und deine Dienste direkt über das Ocrom-Menü.",
+    "appearanceTitle": "Übersichtliche Menüs",
+    "appearanceDescription": "Häufige Aktionen und weitere Werkzeuge sind jetzt klar gegliedert.",
     "storeTitle": "Dein Horizon, dein Stil",
-    "storeDescription": "Der Store zeigt jetzt den Verbindungsstatus und bietet einen erneuten Versuch an.",
+    "storeDescription": "Installiere veröffentlichte Community-Erweiterungen direkt im Store.",
     "done": "Alles klar"
   },
   "ecosystem": {
@@ -85,6 +85,14 @@
     "qrCode": "QR-Code für diese Seite"
   },
   "menu": {
+    "browseTitle": "Dein Browser",
+    "groupLibrary": "Gespeichert",
+    "groupTabs": "Tabs organisieren",
+    "groupPrivacy": "Konto & Datenschutz",
+    "groupTools": "Werkzeuge & Erweiterungen",
+    "groupHelp": "Hilfe & Informationen",
+    "groupPage": "Weitere Seitenaktionen",
+    "groupManage": "Tabs verwalten",
     "newTab": "Neuer Tab",
     "privateTab": "Privater Tab",
     "privateTabDesc": "Speichert weder Verlauf noch Cookies",
@@ -1455,6 +1463,7 @@
     "sortByName": "Name"
   },
   "store": {
+    "communityInstallFailed": "Die Erweiterung konnte nicht installiert werden. Bitte versuche es erneut.",
     "loading": "Store wird geladen …",
     "catalogUnavailable": "Der Store konnte nicht geladen werden.",
     "communityUnavailable": "Ocrom Community-Inhalte sind gerade nicht erreichbar. Deine lokalen Inhalte bleiben verfügbar.",

@@ -43,6 +43,34 @@
 }
 .menuCardLeft { margin-left: 4px; margin-right: auto; }
 
+.menuCard.organizedMenu, .menuCard.ocromMenu {
+  width: min(320px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+.organizedMenuHeader { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 14px; }
+.organizedMenuHeader strong { font-size: 15px; letter-spacing: -.02em; }
+.organizedMenuHeader span { color: var(--textDim); font-size: 12px; }
+.organizedMenu .row, .ocromMenu .row, .menuGroupSummary { border-radius: 10px; }
+.menuGroup { margin-top: 2px; }
+.menuGroupSummary { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; list-style: none; }
+.menuGroupSummary::-webkit-details-marker { display: none; }
+.menuGroupSummary:hover { background: var(--surfaceHover); }
+.menuGroupSummary:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.menuGroupTitle { flex: 1; font-size: .94em; font-weight: 500; }
+.menuGroupChevron { color: var(--textDim); display: grid; place-items: center; }
+.menuGroupChevron svg { width: 15px; height: 15px; }
+.menuGroup[open] .menuGroupChevron { transform: rotate(180deg); }
+.menuGroupItems { margin: 2px 0 6px 13px; padding-left: 8px; border-left: 1px solid var(--borderSoft); }
+.menuGroupItems .rowIcon { background: transparent; }
+.organizedMenu .menuZoomRow { margin: 8px 0; border-top: 1px solid var(--borderSoft); border-bottom: 1px solid var(--borderSoft); }
+@media (prefers-reduced-motion: reduce) {
+  .menuCard, .popupCard { animation: none; }
+  .menuCard .row { transition: none; }
+}
+
 .paletteCard {
   width: min(640px, 92vw);
   margin: 0 auto;
