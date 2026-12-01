@@ -10,6 +10,23 @@
   padding: 4px 2px 24px;
 }
 
+.storeConnectionNotice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--textDim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .storeCard, .storeTab { transition: transform 180ms ease, border-color 180ms ease, background 180ms ease; }
+  .storeCard:hover { transform: translateY(-3px); }
+}
+
 /* ------------------------------------------------------------- Hero Banner */
 
 .storeHero {

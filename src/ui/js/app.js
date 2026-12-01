@@ -18,6 +18,7 @@ import { bindShelf, onDownloadNew, onDownloadProgress, onDownloadDone } from './
 import { bindBookmarksBar, syncBookmarksBar } from './bookmarksBar.js';
 import { openSiteInfo } from './siteInfo.js';
 import { currentTab } from './state.js';
+import { showWhatsNew, showWhatsNewIfNeeded } from './whatsNew.js';
 
 const api = () => window.horizon;
 
@@ -65,6 +66,7 @@ async function boot() {
 
   wireEvents();
   wireShortcuts();
+  showWhatsNewIfNeeded();
 
   if (get('start.showSearch') === false) $('#omniInput').placeholder = t('omni.placeholder');
 }
@@ -181,6 +183,7 @@ function bind() {
   window.addEventListener('horizon:tabmenu', (event) => openTabMenu(event.detail.tab, event.detail.x, event.detail.y));
   window.addEventListener('horizon:openpanel', (event) => PANELS[event.detail.panel]?.());
   window.addEventListener('horizon:openstore', (event) => openStore(event.detail?.tab));
+  window.addEventListener('horizon:whatsnew', showWhatsNew);
   window.addEventListener('horizon:opensettings', (event) => openSettings(event.detail?.section ?? 'general'));
   window.addEventListener('horizon:find', () => openFind());
   window.addEventListener('horizon:bookmark', () => toggleBookmark());

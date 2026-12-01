@@ -1,4 +1,5 @@
 const PATHS = {
+  calendar: '<rect x="4" y="6" width="16" height="14" rx="2" /><path d="M8 3v6M16 3v6M4 10h16" />',
   back: '<path d="M15 5l-7 7 7 7" />',
   forward: '<path d="M9 5l7 7-7 7" />',
   reload: '<path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" />',
