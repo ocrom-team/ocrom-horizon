@@ -176,7 +176,7 @@ describe('Hand-Tailored 1-Click Installer & Welcome Onboarding', () => {
     it('documents zero-prompt install & default browser setup in user-guide.html', () => {
       assert.ok(userGuide.includes('Streamlined 1-click installation'));
       assert.ok(userGuide.includes('First run &amp; Default Browser') || userGuide.includes('First run & Default Browser'));
-      assert.ok(userGuide.includes('Neocrom-Horizon-Setup.exe'));
+      assert.ok(userGuide.includes('Ocrom-Horizon-Setup.exe'));
     });
   });
 });

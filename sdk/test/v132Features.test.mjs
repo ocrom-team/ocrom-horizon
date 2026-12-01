@@ -60,7 +60,7 @@ describe('Neocrom Horizon v1.32.0 Features & Polish', () => {
       const ipcSource = readFileSync(join(ROOT, 'src', 'main', 'ipc.js'), 'utf8');
       assert.ok(ipcSource.includes("handle('history:exportMarkdown'"));
       assert.ok(ipcSource.includes("handle('history:exportCsv'"));
-      assert.ok(ipcSource.includes('# Neocrom Horizon Browsing History Archive'));
+      assert.ok(ipcSource.includes('# Ocrom Horizon Browsing History Archive'));
       assert.ok(ipcSource.includes('"Title","URL","Last Visited","Visit Count"'));
       assert.ok(ipcSource.includes('toast.historyExportedMarkdown'));
       assert.ok(ipcSource.includes('toast.historyExportedCsv'));

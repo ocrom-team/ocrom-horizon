@@ -43,7 +43,7 @@ describe('Neocrom Horizon v1.30.0 Features & Polish', () => {
       const ipcSource = readFileSync(join(ROOT, 'src', 'main', 'ipc.js'), 'utf8');
       assert.ok(ipcSource.includes("handle('stashes:exportMarkdown'"));
       assert.ok(ipcSource.includes('horizon-stashes-'));
-      assert.ok(ipcSource.includes('# Neocrom Horizon Tab Stashes'));
+      assert.ok(ipcSource.includes('# Ocrom Horizon Tab Stashes'));
     });
 
     it('exposes exportMarkdown on stashes bridge in src/preload/chrome.cjs', () => {

@@ -17,8 +17,8 @@ describe('Neocrom Horizon v1.28.0 Features & Polish', () => {
       for (const tokens of [tokensDesign, tokensUi, tokensWeb]) {
         assert.ok(tokens.includes('--radius: 10px'));
         assert.ok(tokens.includes('--radiusSmall: 7px'));
-        assert.ok(tokens.includes('--bg: #17131f'));
-        assert.ok(tokens.includes('--accent: #ffd5b0'));
+        assert.ok(tokens.includes('--bg: #090909'));
+        assert.ok(tokens.includes('--accent: #f8f8f8'));
       }
     });
 

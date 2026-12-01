@@ -258,10 +258,12 @@ describe('Neocrom Horizon v1.29.0 Features & Polish', () => {
       assert.equal(pkg.build?.publish?.releaseType, 'release');
     });
 
-    it('ensures release workflow automatically publishes releases via gh release edit', () => {
+    it('publishes the verified build as a GitHub release', () => {
       const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
-      assert.ok(workflow.includes('Publish GitHub Release'));
-      assert.ok(workflow.includes('gh release edit "$TAG" --draft=false'));
+      assert.ok(workflow.includes('name: Publish verified release'));
+      assert.ok(workflow.includes('gh release create "$RELEASE_TAG"'));
+      assert.ok(workflow.includes('--verify-tag'));
+      assert.ok(workflow.includes('--generate-notes'));
     });
   });
 });

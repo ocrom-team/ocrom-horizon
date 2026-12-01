@@ -12,7 +12,7 @@ describe('Neocrom Horizon v1.33.0 Features & Polish', () => {
     it('declares bookmarks:exportMarkdown handler in src/main/ipc.js', () => {
       const ipcSource = readFileSync(join(ROOT, 'src', 'main', 'ipc.js'), 'utf8');
       assert.ok(ipcSource.includes("handle('bookmarks:exportMarkdown'"));
-      assert.ok(ipcSource.includes('# Neocrom Horizon Bookmarks Archive'));
+      assert.ok(ipcSource.includes('# Ocrom Horizon Bookmarks Archive'));
       assert.ok(ipcSource.includes('toast.bookmarksExportedMarkdown'));
     });
 
@@ -98,7 +98,7 @@ describe('Neocrom Horizon v1.33.0 Features & Polish', () => {
     it('declares downloads:exportMarkdown handler in src/main/ipc.js', () => {
       const ipcSource = readFileSync(join(ROOT, 'src', 'main', 'ipc.js'), 'utf8');
       assert.ok(ipcSource.includes("handle('downloads:exportMarkdown'"));
-      assert.ok(ipcSource.includes('# Neocrom Horizon Downloads Log'));
+      assert.ok(ipcSource.includes('# Ocrom Horizon Downloads Log'));
       assert.ok(ipcSource.includes('toast.downloadsExportedMarkdown'));
     });
 
