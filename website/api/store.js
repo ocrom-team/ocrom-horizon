@@ -1,5 +1,5 @@
 /**
- * @fileoverview Neocrom Horizon Store Upload API - Vercel Serverless Endpoint
+ * @fileoverview Ocrom Horizon Store Upload API - Vercel Serverless Endpoint
  * Allows logged-in users to post designs (themes) and upload extensions to
  * the Horizon Store. Uses Supabase as the backing store with an in-memory
  * fallback for local dev/preview. Auth state is shared with /api/account via

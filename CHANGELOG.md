@@ -4,6 +4,12 @@ All notable changes to Ocrom Horizon are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.50.0] - 2026-12-01
+
+### Changed
+- Align Horizon's browser themes, account window, store, installer, download site and icons with Ocrom's official monochrome identity.
+- Migrate saved settings from the previous Ocrom Horizon palette and retain existing user data when the product name changes.
+- Use the Ocrom Horizon installer name in Windows releases and match the release workflow and website asset checks.
 ## [Unreleased]
 
 ### Added

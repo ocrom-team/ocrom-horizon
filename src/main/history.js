@@ -203,7 +203,7 @@ export class HistoryStore {
       writeFileSync(temporary, JSON.stringify(this.entries), 'utf8');
       renameSync(temporary, this.filePath);
     } catch (error) {
-      console.warn('[Neocrom Horizon] History could not be written.', error.message);
+      console.warn('[Ocrom Horizon] History could not be written.', error.message);
     }
   }
 }

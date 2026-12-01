@@ -1,5 +1,5 @@
 /**
- * @fileoverview Neocrom Horizon Pass - Core Password Manager Service
+ * @fileoverview Ocrom Horizon Pass - Core Password Manager Service
  * Zero-knowledge encrypted vault using AES-256-GCM and PBKDF2 (100,000 iterations).
  * Manages vault state, in-memory unlocked credentials, inactivity auto-lock, and autofill.
  */

@@ -1,6 +1,6 @@
 const defaultSurfaces = {
-  dark: ['#17131f', '#211a2c', '#fff1e8'],
-  light: ['#f8f2ed', '#fffaf6', '#2b2035'],
+  dark: ['#090909', '#141414', '#f8f8f8'],
+  light: ['#f8f8f8', '#ffffff', '#111111'],
 };
 
 export function applySurfaceColors(root, theme, get) {

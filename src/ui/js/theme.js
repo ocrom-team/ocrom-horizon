@@ -29,10 +29,10 @@ export function applyTheme() {
   const theme = resolvedTheme();
   root.dataset.theme = theme;
 
-  const accent = safeColor(get('appearance.accent'), '#ffd5b0');
-  const onAccent = safeColor(get('appearance.accentContrast'), '#17131f');
+  const accent = safeColor(get('appearance.accent'), '#f8f8f8');
+  const onAccent = safeColor(get('appearance.accentContrast'), '#090909');
 
-  if (accent === '#ffd5b0' && onAccent === '#17131f') {
+  if (accent === '#f8f8f8' && onAccent === '#090909') {
     root.style.removeProperty('--accent');
     root.style.removeProperty('--onAccent');
   } else {

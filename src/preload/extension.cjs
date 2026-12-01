@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 /**
- * Sandboxed bridge for Neocrom Horizon extension popups and extension views.
+ * Sandboxed bridge for Ocrom Horizon extension popups and extension views.
  *
  * CRITICAL SECURITY GUARANTEE:
  * Extension pages MUST NEVER receive the privileged `window.horizon` API.

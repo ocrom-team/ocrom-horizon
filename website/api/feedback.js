@@ -1,4 +1,4 @@
-const REPO = process.env.GITHUB_REPO || 'neocrom-team/neocrom-horizon';
+const REPO = process.env.GITHUB_REPO || 'ocrom-team/ocrom-horizon';
 const TOKEN = process.env.GITHUB_TOKEN;
 
 // Shared-ish rate limit. Vercel serverless instances are ephemeral, so this is
@@ -62,7 +62,7 @@ module.exports = async function handler(req, res) {
 
   const title = 'Website feedback: ' + message.slice(0, 60) + (message.length > 60 ? '…' : '');
   const issueBody = [
-    '**Source:** Neocrom Horizon website feedback form',
+    '**Source:** Ocrom Horizon website feedback form',
     email ? `**Contact:** ${email}` : '',
     '',
     '**Message:**',

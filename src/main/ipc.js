@@ -40,7 +40,7 @@ function handle(channel, handler) {
         || !tabs.list.some(tab => tab.contents === event.sender && !tab.privateMode))) return null;
       return await handler(...args);
     } catch (error) {
-      console.warn(`[Neocrom Horizon] ${channel} failed.`, error?.message ?? error);
+      console.warn(`[Ocrom Horizon] ${channel} failed.`, error?.message ?? error);
       return { ok: false, error: error?.message ?? 'unknown' };
     }
   });
@@ -198,7 +198,7 @@ export function installIpc() {
         return true;
       }
     } catch (e) {
-      console.warn('[Neocrom Horizon] Error copying image to clipboard:', e?.message ?? e);
+      console.warn('[Ocrom Horizon] Error copying image to clipboard:', e?.message ?? e);
     }
     return false;
   });
@@ -338,7 +338,7 @@ export function installIpc() {
 
   handle('settings:saveFile', async (name, content) => {
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: name || 'horizon.settings.json',
       filters: [{ name: 'JSON', extensions: ['json'] }],
     });
@@ -349,7 +349,7 @@ export function installIpc() {
 
   handle('settings:loadFile', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON', extensions: ['json'] }],
     });
@@ -1086,7 +1086,7 @@ export function installIpc() {
     if (!webTabs.length) return { count: 0, markdown: '' };
     const groups = sortedGroups();
     const dateStr = new Date().toLocaleDateString('en-CA');
-    const lines = [`# Neocrom Horizon Open Tabs (${dateStr})`, ''];
+    const lines = [`# Ocrom Horizon Open Tabs (${dateStr})`, ''];
     const groupedIds = new Set();
 
     for (const group of groups) {
@@ -1229,7 +1229,7 @@ export function installIpc() {
     try {
       if (!app.isPackaged) return { ok: false, error: 'notPackaged' };
       autoUpdater.checkForUpdates().catch((error) => {
-        console.warn('[Neocrom Horizon] Update check failed.', error?.message ?? error);
+        console.warn('[Ocrom Horizon] Update check failed.', error?.message ?? error);
       });
       return { ok: true };
     } catch (error) {
@@ -1341,7 +1341,7 @@ export function installIpc() {
         return true;
       }
     } catch (error) {
-      console.warn('[Neocrom Horizon] Reader mode error:', error?.message ?? error);
+      console.warn('[Ocrom Horizon] Reader mode error:', error?.message ?? error);
     }
     return false;
   });
@@ -1417,7 +1417,7 @@ export function installIpc() {
     const rawTitle = (tab.title || 'page').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 60) || 'page';
     const defaultPath = join(downloadDirectory(), `${rawTitle}.pdf`);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath,
       filters: [{ name: 'PDF', extensions: ['pdf'] }],
     });
@@ -1431,7 +1431,7 @@ export function installIpc() {
       surface.send('toast', { message: 'toast.pdfSaved', kind: 'success' });
       return { ok: true, path: result.filePath };
     } catch (error) {
-      console.warn('[Neocrom Horizon] PDF generation failed:', error?.message ?? error);
+      console.warn('[Ocrom Horizon] PDF generation failed:', error?.message ?? error);
       surface.send('toast', { message: 'toast.pdfFailed', kind: 'error' });
       return { ok: false, error: error?.message };
     }
@@ -1449,7 +1449,7 @@ export function installIpc() {
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
         const defaultPath = join(downloadDirectory(), `${rawTitle}_${timestamp}.png`);
         const result = await dialog.showSaveDialog(chromeWindow(), {
-          title: 'Neocrom Horizon',
+          title: 'Ocrom Horizon',
           defaultPath,
           filters: [{ name: 'PNG Image', extensions: ['png'] }],
         });
@@ -1463,7 +1463,7 @@ export function installIpc() {
       surface.send('toast', { message: 'toast.screenshotCopied', kind: 'success' });
       return { ok: true, copied: true };
     } catch (error) {
-      console.warn('[Neocrom Horizon] Screen capture failed:', error?.message ?? error);
+      console.warn('[Ocrom Horizon] Screen capture failed:', error?.message ?? error);
       surface.send('toast', { message: 'toast.screenshotFailed', kind: 'error' });
       return { ok: false, error: error?.message };
     }
@@ -1610,7 +1610,7 @@ export function installIpc() {
     };
     const json = JSON.stringify(payload, null, 2);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-search-engines-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -1622,7 +1622,7 @@ export function installIpc() {
 
   handle('search:importJson', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -1671,7 +1671,7 @@ export function installIpc() {
       surface.send('toast', { message: 'toast.searchEnginesImported', kind: 'success' });
       return { ok: true, count: importedCount, total: existing.length };
     } catch (err) {
-      console.warn('[Neocrom Horizon] Search engines import failed:', err?.message);
+      console.warn('[Ocrom Horizon] Search engines import failed:', err?.message);
       return { ok: false, error: 'invalidJson' };
     }
   });
@@ -1679,7 +1679,7 @@ export function installIpc() {
   const formatSearchEnginesMarkdown = (list, defaultId) => {
     const dateStr = new Date().toLocaleDateString('en-CA');
     const lines = [
-      '# Neocrom Horizon Search Engines',
+      '# Ocrom Horizon Search Engines',
       '',
       `Exported on ${dateStr}. Total engines: ${list.length}.`,
       '',
@@ -1717,7 +1717,7 @@ export function installIpc() {
       surface.send('toast', { message: 'toast.noExtensionsToCopy', kind: 'warning' });
       return { ok: false, count: 0 };
     }
-    const lines = ['# Neocrom Horizon Extensions', ''];
+    const lines = ['# Ocrom Horizon Extensions', ''];
     for (const ext of list) {
       const status = ext.enabled ? 'Active' : 'Paused';
       const source = ext.bundled ? 'Included' : 'Unpacked';
@@ -1741,7 +1741,7 @@ export function installIpc() {
   handle('extensions:install', async () => {
     if (!settings.value('extensions.allowUnpacked')) return { ok: false, error: 'blocked' };
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openDirectory'],
     });
     if (result.canceled) return { ok: false };
@@ -1882,7 +1882,7 @@ export function installIpc() {
     const list = history.getAll();
     const json = JSON.stringify(list, null, 2);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-history-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -1895,7 +1895,7 @@ export function installIpc() {
   const formatHistoryMarkdown = (list) => {
     const dateStr = new Date().toLocaleDateString('en-CA');
     const lines = [
-      '# Neocrom Horizon Browsing History Archive',
+      '# Ocrom Horizon Browsing History Archive',
       '',
       `Exported on ${dateStr}. Total entries: ${list.length}.`,
       '',
@@ -1939,7 +1939,7 @@ export function installIpc() {
     const list = history.getAll() || [];
     const markdown = formatHistoryMarkdown(list);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-history-${Date.now()}.md`,
       filters: [{ name: 'Markdown Document', extensions: ['md'] }],
     });
@@ -1972,7 +1972,7 @@ export function installIpc() {
     }
     const csv = rows.join('\r\n');
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-history-${Date.now()}.csv`,
       filters: [{ name: 'CSV Document', extensions: ['csv'] }],
     });
@@ -1983,7 +1983,7 @@ export function installIpc() {
   });
   handle('history:importJson', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -2040,7 +2040,7 @@ export function installIpc() {
       return { ok: false, count: 0 };
     }
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-cookies-${payload.host}-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -2071,7 +2071,7 @@ export function installIpc() {
   const formatDownloadsMarkdown = (list) => {
     const dateStr = new Date().toLocaleDateString('en-CA');
     const lines = [
-      '# Neocrom Horizon Downloads Log',
+      '# Ocrom Horizon Downloads Log',
       '',
       `Exported on ${dateStr}. Total downloads: ${list.length}.`,
       '',
@@ -2104,7 +2104,7 @@ export function installIpc() {
     const list = getDownloadHistory() || [];
     const markdown = formatDownloadsMarkdown(list);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-downloads-${Date.now()}.md`,
       filters: [{ name: 'Markdown Document', extensions: ['md'] }],
     });
@@ -2203,7 +2203,7 @@ export function installIpc() {
   handle('downloads:exportJson', async () => {
     const list = getDownloadHistory() || [];
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-downloads-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -2295,7 +2295,7 @@ export function installIpc() {
       surface.send('toast', { message: 'toast.noSiteRulesToCopy', kind: 'warning' });
       return { ok: false, permissionsCount: 0, shieldsCount: 0 };
     }
-    const lines = ['# Neocrom Horizon Site Permissions & Shields Summary', ''];
+    const lines = ['# Ocrom Horizon Site Permissions & Shields Summary', ''];
     lines.push(`## Site Permissions (${permOrigins.length})`);
     if (!permOrigins.length) {
       lines.push('*No custom site permissions configured.*', '');
@@ -2326,7 +2326,7 @@ export function installIpc() {
   handle('bookmarks:exportHtml', async (items) => {
     const list = Array.isArray(items) ? items : (settings.value('data.bookmarks') ?? []);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: 'horizon-bookmarks.html',
       filters: [{ name: 'HTML Bookmarks', extensions: ['html', 'htm'] }],
     });
@@ -2357,7 +2357,7 @@ export function installIpc() {
   const formatBookmarksMarkdown = (list) => {
     const dateStr = new Date().toLocaleDateString('en-CA');
     const lines = [
-      '# Neocrom Horizon Bookmarks Archive',
+      '# Ocrom Horizon Bookmarks Archive',
       '',
       `Exported on ${dateStr}. Total bookmarks: ${list.length}.`,
       '',
@@ -2390,7 +2390,7 @@ export function installIpc() {
     const list = Array.isArray(items) ? items : (settings.value('data.bookmarks') ?? []);
     const markdown = formatBookmarksMarkdown(list);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-bookmarks-${Date.now()}.md`,
       filters: [{ name: 'Markdown Document', extensions: ['md'] }],
     });
@@ -2482,7 +2482,7 @@ export function installIpc() {
 
   handle('bookmarks:importHtml', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'Bookmarks (HTML, JSON)', extensions: ['html', 'htm', 'json'] }],
     });
@@ -2544,7 +2544,7 @@ export function installIpc() {
     const list = Array.isArray(items) ? items : (settings.value('data.bookmarks') ?? []);
     const json = JSON.stringify(list, null, 2);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-bookmarks-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -2556,7 +2556,7 @@ export function installIpc() {
 
   handle('bookmarks:importJson', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -2808,7 +2808,7 @@ export function installIpc() {
     const list = settings.value('data.readingList') || [];
     const json = JSON.stringify(list, null, 2);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-reading-list-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -2831,7 +2831,7 @@ export function installIpc() {
     };
 
     const lines = [
-      '# Neocrom Horizon Reading List',
+      '# Ocrom Horizon Reading List',
       '',
       `Exported on ${dateStr}. Total articles: ${list.length} (${unread.length} unread, ${read.length} read).`,
       '',
@@ -2860,7 +2860,7 @@ export function installIpc() {
     const list = settings.value('data.readingList') || [];
     const md = formatReadingListMarkdown(list);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-reading-list-${Date.now()}.md`,
       filters: [{ name: 'Markdown Document', extensions: ['md', 'markdown'] }],
     });
@@ -3035,7 +3035,7 @@ export function installIpc() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neocrom Horizon Reading List</title>
+<title>Ocrom Horizon Reading List</title>
 <style>
   :root {
     --bg: #090909;
@@ -3072,7 +3072,7 @@ export function installIpc() {
 </head>
 <body>
 <div class="container">
-  <h1>Neocrom Horizon Reading List</h1>
+  <h1>Ocrom Horizon Reading List</h1>
   <div class="summary">Exported on ${dateStr} • ${list.length} articles (${unread.length} unread, ${read.length} read)</div>
 
   <h2>Unread Articles (${unread.length})</h2>
@@ -3085,7 +3085,7 @@ ${renderItemsHtml(read)}
 </html>`;
 
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-reading-list-${Date.now()}.html`,
       filters: [{ name: 'HTML Document', extensions: ['html', 'htm'] }],
     });
@@ -3097,7 +3097,7 @@ ${renderItemsHtml(read)}
 
   handle('readingList:importJson', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -3135,7 +3135,7 @@ ${renderItemsHtml(read)}
       surface.send('toast', { message: 'toast.readingListImported', kind: 'success' });
       return { ok: true, count: importedCount, list: existing };
     } catch (err) {
-      console.warn('[Neocrom Horizon] readingList import failed', err?.message);
+      console.warn('[Ocrom Horizon] readingList import failed', err?.message);
       return { ok: false, error: err?.message };
     }
   });
@@ -3196,7 +3196,7 @@ ${renderItemsHtml(read)}
     if (!note) return { ok: false };
     const safeTitle = (note.title || 'note').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 50) || 'note';
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `${safeTitle}.md`,
       filters: [{ name: 'Markdown', extensions: ['md', 'txt'] }],
     });
@@ -3210,7 +3210,7 @@ ${renderItemsHtml(read)}
     const notes = settings.value('data.notes') || [];
     const json = JSON.stringify(notes, null, 2);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-notes-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -3226,7 +3226,7 @@ ${renderItemsHtml(read)}
     const regular = notes.filter((n) => !n.pinned);
 
     const lines = [
-      '# Neocrom Horizon Quick Notes',
+      '# Ocrom Horizon Quick Notes',
       '',
       `Exported on ${dateStr}. Total notes: ${notes.length} (${pinned.length} pinned, ${regular.length} unpinned).`,
       '',
@@ -3268,7 +3268,7 @@ ${renderItemsHtml(read)}
     const notes = settings.value('data.notes') || [];
     const markdown = formatNotesMarkdown(notes);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-notes-${Date.now()}.md`,
       filters: [{ name: 'Markdown Document', extensions: ['md', 'markdown', 'txt'] }],
     });
@@ -3360,7 +3360,7 @@ ${renderItemsHtml(read)}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Neocrom Horizon Quick Notes</title>
+  <title>Ocrom Horizon Quick Notes</title>
   <style>
     :root {
       --bg: #090909;
@@ -3485,7 +3485,7 @@ ${renderItemsHtml(read)}
 <body>
   <div class="wrapper">
     <header>
-      <h1>Neocrom Horizon Quick Notes</h1>
+      <h1>Ocrom Horizon Quick Notes</h1>
       <p class="meta-lead">Exported on ${dateStr} • ${notes.length} total note(s) (${pinned.length} pinned)</p>
     </header>
     <div class="toolbar">
@@ -3495,7 +3495,7 @@ ${renderItemsHtml(read)}
 ${renderNotesHtml(notes)}
     </div>
     <footer>
-      Generated by Neocrom Horizon Browser — A fast, secure, and freely customizable browser.
+      Generated by Ocrom Horizon Browser — A fast, secure, and freely customizable browser.
     </footer>
   </div>
   <script>
@@ -3513,7 +3513,7 @@ ${renderNotesHtml(notes)}
 </html>`;
 
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-notes-${Date.now()}.html`,
       filters: [{ name: 'HTML Document', extensions: ['html', 'htm'] }],
     });
@@ -3525,7 +3525,7 @@ ${renderNotesHtml(notes)}
 
   handle('notes:importAll', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -3564,7 +3564,7 @@ ${renderNotesHtml(notes)}
       surface.send('toast', { message: 'toast.notesImported', kind: 'success' });
       return { ok: true, count: importedCount, notes: existing };
     } catch (err) {
-      console.warn('[Neocrom Horizon] notes import failed', err?.message);
+      console.warn('[Ocrom Horizon] notes import failed', err?.message);
       return { ok: false, error: err?.message };
     }
   });
@@ -3577,7 +3577,7 @@ ${renderNotesHtml(notes)}
     }
     const tabTitle = (tab.title || tab.url).slice(0, 150);
     const dateStr = new Date().toISOString().split('T')[0];
-    const noteContent = `# [${tabTitle}](${tab.url})\n\n> Captured from Neocrom Horizon Browser on ${dateStr}\n\n- URL: ${tab.url}\n`;
+    const noteContent = `# [${tabTitle}](${tab.url})\n\n> Captured from Ocrom Horizon Browser on ${dateStr}\n\n- URL: ${tab.url}\n`;
     const fresh = {
       id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       title: tabTitle,
@@ -3861,7 +3861,7 @@ ${renderNotesHtml(notes)}
     const exportData = stashId ? stashes.filter((s) => s.id === stashId) : stashes;
     const json = JSON.stringify(exportData, null, 2);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-stashes-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -3874,7 +3874,7 @@ ${renderNotesHtml(notes)}
   const formatStashesMarkdown = (exportData) => {
     const dateStr = new Date().toISOString().split('T')[0];
     const lines = [
-      '# Neocrom Horizon Tab Stashes',
+      '# Ocrom Horizon Tab Stashes',
       '',
       `Exported on ${dateStr}. Total stashes: ${exportData.length}.`,
       '',
@@ -3908,7 +3908,7 @@ ${renderNotesHtml(notes)}
     const exportData = stashId ? stashes.filter((s) => s.id === stashId) : stashes;
     const md = formatStashesMarkdown(exportData);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-stashes-${Date.now()}.md`,
       filters: [{ name: 'Markdown Document', extensions: ['md', 'markdown'] }],
     });
@@ -4107,7 +4107,7 @@ ${renderNotesHtml(notes)}
 
   handle('stashes:importJson', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -4244,7 +4244,7 @@ handle('dialog:confirm', async ({ title, message, detail, confirmLabel, cancelLa
     buttons: [confirmLabel || 'OK', cancelLabel || 'Cancel'],
     defaultId: 1,
     cancelId: 1,
-    title: title || 'Neocrom Horizon',
+    title: title || 'Ocrom Horizon',
     message: message || '',
     detail: detail || '',
   });
@@ -4301,7 +4301,7 @@ handle('dialog:confirm', async ({ title, message, detail, confirmLabel, cancelLa
     if (!res.ok) return res;
     const json = JSON.stringify(res.data, null, 2);
     const result = await dialog.showSaveDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       defaultPath: `horizon-passwords-${Date.now()}.json`,
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -4313,7 +4313,7 @@ handle('dialog:confirm', async ({ title, message, detail, confirmLabel, cancelLa
 
   handle('passwords:importVault', async () => {
     const result = await dialog.showOpenDialog(chromeWindow(), {
-      title: 'Neocrom Horizon',
+      title: 'Ocrom Horizon',
       properties: ['openFile'],
       filters: [{ name: 'JSON Document', extensions: ['json'] }],
     });
@@ -4585,7 +4585,7 @@ function inPageReaderScript(initialPrefs) {
     if (divider) divider.style.background = t.border;
   }
 
-  // Save prefs to Neocrom Horizon
+  // Save prefs to Ocrom Horizon
   function notifyPrefs() {
     console.log('__HORIZON_READER_ACTION__:' + JSON.stringify({ action: 'savePrefs', prefs }));
   }

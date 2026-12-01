@@ -18,7 +18,7 @@ export async function openOcromAccount(parent, code) {
       modal: true,
       width: 790,
       height: 710,
-      backgroundColor: '#17131f',
+      backgroundColor: '#090909',
       title: 'Ocrom ID · ocrom.net',
       autoHideMenuBar: true,
       icon: appIconPath() || undefined,

@@ -140,42 +140,42 @@ export const SCHEMA = [
     section: 'appearance',
     options: themes,
   }),
-  option('appearance.accent', 'color', '#ffd5b0', {
+  option('appearance.accent', 'color', '#f8f8f8', {
     labelKey: 'settings.appearance.accent',
     descKey: 'settings.appearance.accentDesc',
     section: 'appearance',
   }),
-  option('appearance.accentContrast', 'color', '#17131f', {
+  option('appearance.accentContrast', 'color', '#090909', {
     labelKey: 'settings.appearance.accentContrast',
     descKey: 'settings.appearance.accentContrastDesc',
     section: 'appearance',
   }),
-  option('appearance.darkBackground', 'color', '#17131f', {
+  option('appearance.darkBackground', 'color', '#090909', {
     labelKey: 'settings.appearance.darkBackground',
     descKey: 'settings.appearance.darkBackgroundDesc',
     section: 'appearance',
   }),
-  option('appearance.darkSurface', 'color', '#211a2c', {
+  option('appearance.darkSurface', 'color', '#141414', {
     labelKey: 'settings.appearance.darkSurface',
     descKey: 'settings.appearance.darkSurfaceDesc',
     section: 'appearance',
   }),
-  option('appearance.darkText', 'color', '#fff1e8', {
+  option('appearance.darkText', 'color', '#f8f8f8', {
     labelKey: 'settings.appearance.darkText',
     descKey: 'settings.appearance.darkTextDesc',
     section: 'appearance',
   }),
-  option('appearance.lightBackground', 'color', '#f8f2ed', {
+  option('appearance.lightBackground', 'color', '#f8f8f8', {
     labelKey: 'settings.appearance.lightBackground',
     descKey: 'settings.appearance.lightBackgroundDesc',
     section: 'appearance',
   }),
-  option('appearance.lightSurface', 'color', '#fffaf6', {
+  option('appearance.lightSurface', 'color', '#ffffff', {
     labelKey: 'settings.appearance.lightSurface',
     descKey: 'settings.appearance.lightSurfaceDesc',
     section: 'appearance',
   }),
-  option('appearance.lightText', 'color', '#2b2035', {
+  option('appearance.lightText', 'color', '#111111', {
     labelKey: 'settings.appearance.lightText',
     descKey: 'settings.appearance.lightTextDesc',
     section: 'appearance',
