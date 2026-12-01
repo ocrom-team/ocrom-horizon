@@ -45,7 +45,7 @@ describe('Neocrom Horizon v1.31.0 Features & Polish', () => {
       const ipcSource = readFileSync(join(ROOT, 'src', 'main', 'ipc.js'), 'utf8');
       assert.ok(ipcSource.includes("handle('notes:exportMarkdown'"));
       assert.ok(ipcSource.includes("handle('notes:exportHtml'"));
-      assert.ok(ipcSource.includes('# Neocrom Horizon Quick Notes'));
+      assert.ok(ipcSource.includes('# Ocrom Horizon Quick Notes'));
       assert.ok(ipcSource.includes('horizon-notes-'));
     });
 

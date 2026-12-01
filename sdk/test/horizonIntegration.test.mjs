@@ -8,7 +8,7 @@ import { Settings } from '../../src/main/settings.js';
 import { SyncService } from '../../src/main/sync.js';
 import { ecosystem } from '../../src/ui/js/ecosystem.js';
 
-test('the Horizon theme adopts the old default palette while preserving custom themes', async () => {
+test('the Horizon theme adopts the Ocrom default palette while preserving custom themes', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'horizon-default-theme-'));
   const file = join(folder, 'settings.json');
   const appearance = {
@@ -21,8 +21,8 @@ test('the Horizon theme adopts the old default palette while preserving custom t
     await writeFile(file, JSON.stringify({ appearance, general: { language: 'de' } }));
     const settings = new Settings(file);
     settings.load();
-    assert.equal(settings.value('appearance.darkBackground'), '#17131f');
-    assert.equal(settings.value('appearance.accent'), '#ffd5b0');
+    assert.equal(settings.value('appearance.darkBackground'), '#090909');
+    assert.equal(settings.value('appearance.accent'), '#f8f8f8');
     assert.equal(settings.value('appearance.radius'), 18);
     assert.equal(settings.value('general.language'), 'de');
     assert.equal(settings.value('general.hasRunBefore'), true);
@@ -38,10 +38,11 @@ test('the Horizon theme adopts the old default palette while preserving custom t
   }
 });
 
-test('the ecosystem opens the official Neocrom routes with localized labels', async () => {
+test('the ecosystem opens official Ocrom routes with localized labels', async () => {
   assert.deepEqual(ecosystem.map(item => item.url), [
     'https://ocrom.net/#store', 'https://ocrom.net/#community',
-    'https://ocrom.net/#library', 'https://ocrom.net/#pulse',
+    'https://ocrom.net/#library', 'https://ocrom.net/#calendar',
+    'https://ocrom.net/#tasks', 'https://ocrom.net/#pulse',
   ]);
   for (const language of ['de', 'en']) {
     const { ecosystem: labels } = JSON.parse(await readFile(new URL(`../../src/ui/locales/${language}.json`, import.meta.url), 'utf8'));

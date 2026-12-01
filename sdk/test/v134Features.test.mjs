@@ -12,7 +12,7 @@ describe('Neocrom Horizon v1.34.0 Features & Polish', () => {
     it('declares tabs:copyAllMarkdown handler in src/main/ipc.js', () => {
       const ipcSource = readFileSync(join(ROOT, 'src', 'main', 'ipc.js'), 'utf8');
       assert.ok(ipcSource.includes("handle('tabs:copyAllMarkdown'"));
-      assert.ok(ipcSource.includes('# Neocrom Horizon Open Tabs'));
+      assert.ok(ipcSource.includes('# Ocrom Horizon Open Tabs'));
       assert.ok(ipcSource.includes('toast.allTabsCopied'));
       assert.ok(ipcSource.includes('toast.noTabsToCopy'));
     });
