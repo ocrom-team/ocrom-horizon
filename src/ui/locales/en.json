@@ -2,6 +2,19 @@
   "app": {
     "name": "Ocrom Horizon"
   },
+  "whatsNew": {
+    "menu": "What's new?",
+    "menuDescription": "See the latest highlights",
+    "title": "Good to see you.",
+    "intro": "Discover what's changed in Ocrom Horizon.",
+    "identityTitle": "Calendar and tasks",
+    "identityDescription": "Open your Ocrom services directly from the Ocrom menu.",
+    "appearanceTitle": "What's new at a glance",
+    "appearanceDescription": "Discover highlights and revisit them any time from the Ocrom menu.",
+    "storeTitle": "Your Horizon, your style",
+    "storeDescription": "The store now shows connection status and lets you retry.",
+    "done": "Got it"
+  },
   "ecosystem": {
     "shortcuts": "Ocrom services",
     "accountHint": "Connect your account for your library, community and devices.",
@@ -17,6 +30,10 @@
     "communityDescription": "Share posts and projects",
     "library": "Library",
     "libraryDescription": "Find your saved items",
+    "calendar": "Calendar",
+    "calendarDescription": "Events and reminders",
+    "tasks": "Tasks",
+    "tasksDescription": "Keep track of your tasks",
     "pulse": "Pulse",
     "pulseDescription": "Explore game analytics"
   },
@@ -1438,6 +1455,10 @@
     "sortByName": "Name"
   },
   "store": {
+    "loading": "Loading the store…",
+    "catalogUnavailable": "The store could not be loaded.",
+    "communityUnavailable": "Ocrom community content is unavailable right now. Your local content is still available.",
+    "retry": "Try again",
     "title": "Ocrom Store",
     "subtitle": "Official extensions, community themes, custom styles and curated add-ons for Ocrom.",
     "weeklyPickBadge": "Weekly Pick",

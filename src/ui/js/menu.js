@@ -32,6 +32,10 @@ export function openEcosystem() {
           },
         }));
       }
+      card.append(separator(), row({
+        iconName: 'sparkles', title: t('whatsNew.menu'), subtitle: t('whatsNew.menuDescription'),
+        onSelect: () => { closePopup(); window.dispatchEvent(new CustomEvent('horizon:whatsnew')); },
+      }));
       if (!privateMode) {
         card.append(separator(), row({
           iconName: 'user',

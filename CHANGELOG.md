@@ -4,6 +4,15 @@ All notable changes to Ocrom Horizon are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.51.0] - 2026-12-01
+
+### Added
+- Show release highlights once per edition, with access from the Ocrom menu.
+- Open Ocrom Calendar and Tasks from the ecosystem menu and start page.
+
+### Changed
+- Show loading and retry states for the Horizon Store and refine its appearance.
+
 ## [1.50.0] - 2026-12-01
 
 ### Changed

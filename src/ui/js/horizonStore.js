@@ -45,6 +45,7 @@ export function renderHorizonStore(initialTab = 'all') {
   let sortBy = 'recommended'; // 'recommended' | 'name'
   let catalogData = null;
   let serverCommunity = { themes: [], extensions: [] };
+  let communityUnavailable = false;
 
   // Header & Hero
   const hero = el('div', { class: 'storeHero' }, [
@@ -83,6 +84,7 @@ export function renderHorizonStore(initialTab = 'all') {
       const btn = el('button', {
         class: `storeTab ${currentTab === tab.id ? 'active' : ''}`,
         type: 'button',
+        'aria-pressed': String(currentTab === tab.id),
         onclick: () => {
           currentTab = tab.id;
           renderTabs();
@@ -169,27 +171,25 @@ export function renderHorizonStore(initialTab = 'all') {
   async function loadData() {
     try {
       catalogData = await api().store.catalog();
-      if (catalogData) {
-        const themeCount = catalogData.themes?.length ?? 0;
-        const extCount = catalogData.extensions?.length ?? 0;
-        const statThemes = container.querySelector('#statThemes');
-        const statExts = container.querySelector('#statExts');
-        if (statThemes) statThemes.textContent = `${themeCount} Designs`;
-        if (statExts) statExts.textContent = `${extCount} Erweiterungen`;
-      }
     } catch (e) {
       console.warn('[HorizonStore] Could not load catalog', e);
+      catalogData = null;
     }
     // Load server community content
     try {
       const data = await api().store.neocromCatalog();
-      if (data.themes) serverCommunity.themes = data.themes;
-      if (data.extensions) serverCommunity.extensions = data.extensions;
+      if (!data?.ok) throw new Error('Ocrom catalog unavailable');
+      serverCommunity = { themes: Array.isArray(data.themes) ? data.themes : [], extensions: Array.isArray(data.extensions) ? data.extensions : [] };
+      communityUnavailable = false;
     } catch (e) {
+      serverCommunity = { themes: [], extensions: [] };
+      communityUnavailable = true;
       console.warn('[HorizonStore] Could not load server community catalog', e);
     }
     // Merge server community content into catalog
     if (catalogData) {
+      catalogData.themes ||= [];
+      catalogData.extensions ||= [];
       if (serverCommunity.themes.length) {
         catalogData.themes = [
           ...catalogData.themes,
@@ -202,12 +202,24 @@ export function renderHorizonStore(initialTab = 'all') {
           ...serverCommunity.extensions.map((e) => ({ ...e, source: 'community' })),
         ];
       }
+      container.querySelector('#statThemes').textContent = `${catalogData.themes.length} ${t('store.themes')}`;
+      container.querySelector('#statExts').textContent = `${catalogData.extensions.length} ${t('store.extensions')}`;
     }
   }
 
   function renderContent() {
     clear(contentArea);
-    if (!catalogData) return;
+    if (!catalogData) {
+      contentArea.append(el('div', { class: 'storeEmpty', role: 'status' }, [
+        el('p', { class: 'storeEmptyText', text: t('store.catalogUnavailable') }),
+        el('button', { class: 'button', type: 'button', text: t('store.retry'), onclick: async () => { await loadData(); renderContent(); } }),
+      ]));
+      return;
+    }
+    if (communityUnavailable) contentArea.append(el('div', { class: 'storeConnectionNotice', role: 'status' }, [
+      el('span', { text: t('store.communityUnavailable') }),
+      el('button', { class: 'button small', type: 'button', text: t('store.retry'), onclick: async () => { await loadData(); renderContent(); } }),
+    ]));
 
     if (currentTab === 'studio') {
       filterBar.style.display = 'none';
@@ -768,6 +780,7 @@ export function renderHorizonStore(initialTab = 'all') {
   // Initial render
   renderTabs();
   container.append(hero, nav, filterBar, contentArea);
+  contentArea.append(el('p', { class: 'storeEmptyText', role: 'status', text: t('store.loading') }));
   loadData().then(renderContent);
 
   return container;

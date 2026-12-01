@@ -2,6 +2,19 @@
   "app": {
     "name": "Ocrom Horizon"
   },
+  "whatsNew": {
+    "menu": "Was ist neu?",
+    "menuDescription": "Die neuesten Highlights ansehen",
+    "title": "Schön, dass du da bist.",
+    "intro": "Entdecke, was sich in Ocrom Horizon verändert hat.",
+    "identityTitle": "Kalender und Aufgaben",
+    "identityDescription": "Öffne deine Ocrom-Dienste direkt über das Ocrom-Menü.",
+    "appearanceTitle": "Neuigkeiten auf einen Blick",
+    "appearanceDescription": "Entdecke neue Highlights und öffne sie jederzeit erneut im Ocrom-Menü.",
+    "storeTitle": "Dein Horizon, dein Stil",
+    "storeDescription": "Der Store zeigt jetzt den Verbindungsstatus und bietet einen erneuten Versuch an.",
+    "done": "Alles klar"
+  },
   "ecosystem": {
     "shortcuts": "Ocrom-Dienste",
     "accountHint": "Verbinde dein Konto für Bibliothek, Community und deine Geräte.",
@@ -17,6 +30,10 @@
     "communityDescription": "Beiträge und Projekte teilen",
     "library": "Bibliothek",
     "libraryDescription": "Gespeicherte Inhalte finden",
+    "calendar": "Kalender",
+    "calendarDescription": "Termine und Erinnerungen",
+    "tasks": "Aufgaben",
+    "tasksDescription": "Deine Aufgaben im Blick",
     "pulse": "Pulse",
     "pulseDescription": "Spielanalysen entdecken"
   },
@@ -1438,6 +1455,10 @@
     "sortByName": "Name"
   },
   "store": {
+    "loading": "Store wird geladen …",
+    "catalogUnavailable": "Der Store konnte nicht geladen werden.",
+    "communityUnavailable": "Ocrom Community-Inhalte sind gerade nicht erreichbar. Deine lokalen Inhalte bleiben verfügbar.",
+    "retry": "Erneut versuchen",
     "title": "Ocrom Store",
     "subtitle": "Offizielle Erweiterungen, Community-Designs, individuelle Stile und Add-ons für Ocrom.",
     "weeklyPickBadge": "Fokus der Woche",
