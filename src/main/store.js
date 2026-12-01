@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { settings } from './settings.js';
 import { extensions } from './extensions.js';
 import { surface } from './windows.js';
+import { neocromOrigin } from '../../sdk/src/neocrom-id.js';
 
 export const OFFICIAL_THEMES = [
   {
@@ -1106,6 +1107,7 @@ export class HorizonStore {
     return {
       themes: allThemes,
       extensions: allExtensions,
+      communityInstalled: installedExts.filter(e => /^community-[a-f0-9]{32}$/.test(e.id)).map(({ id, enabled, name, version, description }) => ({ id, enabled, name, version, description })),
       activeThemeId,
       weeklyPick: {
         ...weeklyPickDef,
@@ -1116,6 +1118,50 @@ export class HorizonStore {
         extensions: allExtensions.filter((e) => e.installed).length,
       },
     };
+  }
+
+  async installCommunityExtension(rawId, locale = 'en') {
+    if (typeof rawId !== 'string' || !/^[a-f0-9]{32}$/.test(rawId)) throw new Error('Invalid extension ID');
+    const id = `community-${rawId}`;
+    if (extensions.list().some(item => item.id === id)) throw new Error('Extension already installed');
+    const response = await fetch(`${neocromOrigin}/api/horizon/extensions/${rawId}.json`, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+    if (!response.ok || !response.body) throw new Error('Extension is unavailable');
+    const reader = response.body.getReader();
+    const chunks = []; let length = 0;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > 32768) throw new Error('Extension package is too large');
+        chunks.push(Buffer.from(value));
+      }
+    } finally { await reader.cancel().catch(() => {}); }
+    const { manifest, source } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const allowed = new Set(['activeTab', 'storage', 'tabs', 'contextMenus', 'alarms', 'notifications']);
+    if (!manifest || manifest.manifest_version !== 3 || typeof manifest.name !== 'string' || manifest.name.length < 3 || manifest.name.length > 100
+      || typeof manifest.version !== 'string' || !/^\d{1,5}(\.\d{1,5}){0,3}$/.test(manifest.version)
+      || typeof manifest.description !== 'string' || manifest.description.length > 132
+      || !Array.isArray(manifest.permissions) || manifest.permissions.some(p => !allowed.has(p))
+      || Object.keys(manifest).some(key => !['manifest_version', 'name', 'description', 'version', 'permissions', 'background'].includes(key))
+      || JSON.stringify(manifest.background) !== JSON.stringify({ service_worker: 'background.js' })
+      || typeof source !== 'string' || !source.trim() || source.length > 5000) throw new Error('Invalid extension package');
+    const de = locale.startsWith('de');
+    const confirmation = await dialog.showMessageBox({ type: 'question', title: 'Ocrom Horizon',
+      message: de ? `„${manifest.name}“ installieren?` : `Install “${manifest.name}”?`,
+      detail: `${manifest.description}\n\n${de ? 'Berechtigungen' : 'Permissions'}: ${manifest.permissions.join(', ') || (de ? 'Keine' : 'None')}`,
+      buttons: de ? ['Installieren', 'Abbrechen'] : ['Install', 'Cancel'], defaultId: 1, cancelId: 1 });
+    if (confirmation.response !== 0) return { ok: false, cancelled: true };
+    this.ensureDir();
+    const target = join(this.userDataExtensions, id);
+    mkdirSync(target, { recursive: false });
+    try {
+      writeFileSync(join(target, 'manifest.json'), JSON.stringify(manifest), 'utf8');
+      writeFileSync(join(target, 'background.js'), source, 'utf8');
+      await extensions.install(target, { id });
+      if (!extensions.isEnabled(id)) { await extensions.uninstall(id); throw new Error('Extension could not be loaded'); }
+      return { ok: true, id };
+    } catch (error) { rmSync(target, { recursive: true, force: true }); throw error; }
   }
 
   async installExtension(id, customConfig = null) {

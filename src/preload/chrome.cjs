@@ -218,6 +218,7 @@ const api = {
     publishTheme: (theme) => ipcRenderer.invoke('store:publishTheme', theme),
     publishExtension: (extension) => ipcRenderer.invoke('store:publishExtension', extension),
     installExtension: (id, config) => ipcRenderer.invoke('store:installExtension', { id, config }),
+    installCommunityExtension: (id) => ipcRenderer.invoke('store:installCommunityExtension', id),
     uninstallExtension: (id) => ipcRenderer.invoke('store:uninstallExtension', id),
     saveConfig: (id, config) => ipcRenderer.invoke('store:saveExtensionConfig', { id, config }),
     getConfig: (id) => ipcRenderer.invoke('store:getExtensionConfig', id),

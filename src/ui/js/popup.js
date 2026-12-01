@@ -7,6 +7,7 @@ let shell = null;
 let closeHandler = null;
 let card = null;
 let currentKey = '';
+let cardObserver = null;
 
 function report() {
   if (!shell) return;
@@ -31,6 +32,8 @@ export function closePopup() {
   if (!card) return;
   closeHandler?.();
   closeHandler = null;
+  cardObserver?.disconnect();
+  cardObserver = null;
   card.remove();
   card = null;
   currentKey = '';
@@ -54,6 +57,8 @@ export function openPopup({ key = '', align = 'stretch', onClose, render }) {
   currentKey = key;
   closeHandler = typeof onClose === 'function' ? onClose : null;
   render(card);
+  cardObserver = new ResizeObserver(() => report());
+  cardObserver.observe(card);
   report();
   return card;
 }

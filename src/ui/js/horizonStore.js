@@ -196,12 +196,15 @@ export function renderHorizonStore(initialTab = 'all') {
           ...serverCommunity.themes.map((t) => ({ ...t, source: 'community' })),
         ];
       }
-      if (serverCommunity.extensions.length) {
-        catalogData.extensions = [
-          ...catalogData.extensions,
-          ...serverCommunity.extensions.map((e) => ({ ...e, source: 'community' })),
-        ];
-      }
+      const installed = new Map((catalogData.communityInstalled || []).map(e => [e.id, e]));
+      const community = serverCommunity.extensions.filter(e => /^[a-f0-9]{32}$/.test(e.id)).map(e => {
+        const remoteId = e.id;
+        const id = `community-${remoteId}`;
+        const local = installed.get(id);
+        installed.delete(id);
+        return { ...e, id, remoteId, source: 'community', installed: Boolean(local), enabled: Boolean(local?.enabled) };
+      });
+      catalogData.extensions.push(...community, ...[...installed.values()].map(e => ({ ...e, source: 'community', author: 'Ocrom', installed: true })));
       container.querySelector('#statThemes').textContent = `${catalogData.themes.length} ${t('store.themes')}`;
       container.querySelector('#statExts').textContent = `${catalogData.extensions.length} ${t('store.extensions')}`;
     }
@@ -679,9 +682,17 @@ export function renderHorizonStore(initialTab = 'all') {
 
     const actions = el('div', { class: 'cardActions' });
 
-    if (ext.download && /^\/api\/horizon\/extensions\/[a-f0-9]{32}\.zip$/.test(ext.download)) {
-      actions.append(el('button', { class: 'btnPrimary', type: 'button', text: t('store.communityDownload'),
-        onclick: () => api().tabs.create({ url: 'https://ocrom.net' + ext.download }) }));
+    if (ext.remoteId && !isInstalled) {
+      const install = el('button', { class: 'btnPrimary', type: 'button', text: t('store.installExtension'),
+        onclick: async () => {
+          install.disabled = true;
+          try {
+            const result = await api().store.installCommunityExtension(ext.remoteId);
+            if (result?.ok) { toast(t('store.extensionInstalled', { name: ext.name }), 'success'); await loadData(); renderContent(); }
+          } catch (error) { toast(t('store.communityInstallFailed'), 'error'); }
+          finally { install.disabled = false; }
+        } });
+      actions.append(install);
     } else if (!isInstalled) {
       actions.append(
         el('button', {

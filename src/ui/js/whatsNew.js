@@ -4,7 +4,7 @@ import { t } from './i18n.js';
 import { openPopup, closePopup } from './popup.js';
 
 // Update this edition and its translated highlights when a release ships.
-const edition = '1.51.0';
+const edition = '1.52.0';
 const storageKey = 'ocrom.horizon.whatsNew';
 
 export function showWhatsNew() {

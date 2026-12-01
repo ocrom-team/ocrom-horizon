@@ -1801,6 +1801,7 @@ export function installIpc() {
   handle('store:publishTheme', (theme) => syncService.neocromStore('theme', theme));
   handle('store:publishExtension', (extension) => syncService.neocromStore('extension', extension));
   handle('store:installExtension', ({ id, config } = {}) => horizonStore.installExtension(id, config));
+  handle('store:installCommunityExtension', (id) => horizonStore.installCommunityExtension(id, language()));
   handle('store:uninstallExtension', (id) => horizonStore.uninstallExtension(id));
   handle('store:saveExtensionConfig', ({ id, config } = {}) => horizonStore.saveExtensionConfig(id, config));
   handle('store:getExtensionConfig', (id) => horizonStore.getExtensionConfig(id));
