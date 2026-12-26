@@ -223,6 +223,13 @@ async function paintOcromExperience(accountChanged = false) {
       host.append(el('a', { class: 'ecosystemTile', href: `https://ocrom.net/#listing/${id}`,
         onclick: () => page.ocrom.recommendationOpened(id) }, el('span', { class: 'ecosystemLabel', text: title })));
     }
+    if (experience.channel) host.append(el('a', { class: 'ecosystemTile', href: 'https://ocrom.net/#insider/feedback/horizon' },
+      el('span', { class: 'ecosystemLabel', text: 'Insider · ' + experience.channel + ' · Feedback' })));
+    if (experience.shortcuts) {
+      for (const [label, route] of [['Launcher', 'launcher'], ['Community', 'community']])
+        host.append(el('a', { class: 'ecosystemTile', href: 'https://ocrom.net/#' + route },
+          el('span', { class: 'ecosystemLabel', text: label })));
+    }
     host.append(el('a', { class: 'ecosystemTile', href: 'https://ocrom.net/#privacy' },
       el('span', { class: 'ecosystemLabel', text: t('ecosystem.privacy') })));
   }

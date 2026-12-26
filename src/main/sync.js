@@ -563,7 +563,8 @@ export class SyncService extends EventEmitter {
     if (session?.provider !== 'neocrom' || !session.token) return { connected: false, items: [] };
     const options = { token: session.token, fetch: this.fetch };
     try {
-      const { settings: consent, items } = await neocromRequest('/api/horizon/experience', options);
+      const start = Date.now();
+      const { settings: consent, items, insider } = await neocromRequest('/api/horizon/experience', options);
       if (session.token !== this.getSession()?.token) return { connected: false, items: [] };
       const category = event === 'recommendation_open' ? items.find(item => item.id === listingId)?.category : undefined;
       if (event === 'recommendation_open' ? category && consent.personalization : consent.analytics) {
@@ -571,7 +572,17 @@ export class SyncService extends EventEmitter {
           ...options, method: 'POST', body: { event, ...(category ? { category } : {}) },
         }).catch(() => {});
       }
-      return { connected: true, items: consent.personalization ? items : [] };
+      const shortcuts = insider?.features?.find(f => f.product === 'horizon' && f.feature === 'shortcuts');
+      if (event === 'start_page' && insider?.joined && shortcuts && shortcuts.stage !== 'stable') {
+        for (const sample of [{ event: 'use' }, { event: 'duration', ms: Math.max(0,Date.now()-start) }]) {
+          void neocromRequest('/api/neocrom-id/insider/telemetry', {
+            ...options, method: 'POST', body: { product: 'horizon', release: shortcuts.id, ...sample },
+          }).catch(() => {});
+        }
+      }
+      return { connected: true, items: consent.personalization ? items : [],
+        ...(insider?.joined ? { channel: insider.channels.horizon } : {}),
+        ...(shortcuts ? { shortcuts: true } : {}) };
     } catch (error) {
       return { connected: error.status !== 401, items: [] };
     }
