@@ -2,11 +2,15 @@
 
 .popup {
   position: fixed;
+  top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 6px;
-  pointer-events: none;
+  padding: 6px 10px 28px;
+  pointer-events: auto;
+  background: transparent;
+  overflow: visible;
+  z-index: 40;
 }
 
 .popup[hidden] {
@@ -15,60 +19,74 @@
 
 .popupCard {
   display: block;
-  max-height: min(58vh, 520px);
+  max-height: min(78vh, 680px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
   backdrop-filter: blur(var(--blur));
-  border: 1px solid var(--borderHighlight, var(--borderSoft));
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  animation: popupIn var(--anim) var(--easeOut);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 38%), 0 4px 12px rgb(0 0 0 / 18%), 0 0 0 1px var(--borderHighlight, transparent);
+  transform-origin: top center;
+  animation: popupIn 150ms cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: auto;
+  will-change: transform, opacity;
 }
 
 .menuCard {
   width: max-content;
-  min-width: 256px;
-  max-width: 330px;
+  min-width: 264px;
+  max-width: 340px;
   margin-left: auto;
   margin-right: 4px;
-  padding: 6px;
-  border: 1px solid var(--borderHighlight, var(--borderSoft));
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 97%, transparent);
   backdrop-filter: blur(var(--blur));
-  box-shadow: var(--shadow);
-  animation: menuIn var(--anim) var(--easeOut);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 38%), 0 4px 12px rgb(0 0 0 / 18%), 0 0 0 1px var(--borderHighlight, transparent);
+  transform-origin: top right;
+  animation: menuIn 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.menuCardLeft { margin-left: 4px; margin-right: auto; }
+.menuCardLeft {
+  margin-left: 4px;
+  margin-right: auto;
+  transform-origin: top left;
+}
+
+.popupCard.isClosing,
+.menuCard.isClosing {
+  pointer-events: none;
+  animation: menuOut 110ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
 
 .menuCard.organizedMenu, .menuCard.ocromMenu {
-  width: min(320px, calc(100vw - 24px));
+  width: min(328px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
   padding: 10px;
   border-radius: 16px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 98%, transparent);
 }
 .organizedMenuHeader { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 14px; }
 .organizedMenuHeader strong { font-size: 15px; letter-spacing: -.02em; }
 .organizedMenuHeader span { color: var(--textDim); font-size: 12px; }
 .organizedMenu .row, .ocromMenu .row, .menuGroupSummary { border-radius: 10px; }
 .menuGroup { margin-top: 2px; }
-.menuGroupSummary { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; list-style: none; }
+.menuGroupSummary { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; list-style: none; transition: background var(--anim) var(--easeOut); }
 .menuGroupSummary::-webkit-details-marker { display: none; }
 .menuGroupSummary:hover { background: var(--surfaceHover); }
 .menuGroupSummary:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 .menuGroupTitle { flex: 1; font-size: .94em; font-weight: 500; }
-.menuGroupChevron { color: var(--textDim); display: grid; place-items: center; }
+.menuGroupChevron { color: var(--textDim); display: grid; place-items: center; transition: transform 140ms var(--easeOut); }
 .menuGroupChevron svg { width: 15px; height: 15px; }
 .menuGroup[open] .menuGroupChevron { transform: rotate(180deg); }
 .menuGroupItems { margin: 2px 0 6px 13px; padding-left: 8px; border-left: 1px solid var(--borderSoft); }
 .menuGroupItems .rowIcon { background: transparent; }
 .organizedMenu .menuZoomRow { margin: 8px 0; border-top: 1px solid var(--borderSoft); border-bottom: 1px solid var(--borderSoft); }
 @media (prefers-reduced-motion: reduce) {
-  .menuCard, .popupCard { animation: none; }
-  .menuCard .row { transition: none; }
+  .menuCard, .popupCard, .menuCard.isClosing, .popupCard.isClosing { animation: none; }
+  .menuCard .row, .menuGroupSummary, .menuGroupChevron { transition: none; }
 }
 
 .paletteCard {
@@ -146,11 +164,22 @@
 @keyframes menuIn {
   from {
     opacity: 0;
-    transform: scale(0.97) translate3d(0, -4px, 0);
+    transform: scale(0.96) translate3d(0, -6px, 0);
   }
   to {
     opacity: 1;
     transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes menuOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, -4px, 0);
   }
 }
 
@@ -216,6 +245,9 @@
 }
 
 .rowBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   flex: 1;
   min-width: 0;
 }
@@ -223,6 +255,7 @@
 .rowTitle {
   font-size: 0.94em;
   font-weight: 500;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -230,11 +263,11 @@
 
 .rowSub {
   font-size: 0.8em;
+  line-height: 1.25;
   color: var(--textDim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 1px;
 }
 
 .rowAside {
