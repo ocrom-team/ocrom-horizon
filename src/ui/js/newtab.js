@@ -7,8 +7,77 @@ const page = window.horizonPage;
 
 const settings = {};
 let strings = {};
+let engines = [];
 let engine = null;
 let experienceRequest = 0;
+let clockTimer = null;
+
+const DESIGN_PRESETS = [
+  {
+    id: 'ocrom',
+    titleKey: 'start.presetOcrom',
+    descKey: 'start.presetOcromDesc',
+    swatch: 'linear-gradient(135deg, #111111 0%, #3a3a3a 55%, #f8f8f8 100%)',
+    patch: {
+      'start.layout': 'grid',
+      'start.showClock': true,
+      'start.showGreeting': true,
+      'start.showSearch': true,
+      'appearance.accent': '#f8f8f8',
+      'appearance.accentContrast': '#090909',
+      'appearance.radius': 10,
+      'appearance.blur': 18,
+    },
+  },
+  {
+    id: 'focus',
+    titleKey: 'start.presetFocus',
+    descKey: 'start.presetFocusDesc',
+    swatch: 'linear-gradient(135deg, #0f172a 0%, #334155 60%, #94a3b8 100%)',
+    patch: {
+      'start.layout': 'minimal',
+      'start.showClock': false,
+      'start.showGreeting': false,
+      'start.showSearch': true,
+      'appearance.accent': '#94a3b8',
+      'appearance.accentContrast': '#0f172a',
+      'appearance.radius': 12,
+      'appearance.blur': 12,
+    },
+  },
+  {
+    id: 'aurora',
+    titleKey: 'start.presetAurora',
+    descKey: 'start.presetAuroraDesc',
+    swatch: 'linear-gradient(135deg, #1e1b4b 0%, #3b82f6 55%, #a78bfa 100%)',
+    patch: {
+      'start.layout': 'grid',
+      'start.showClock': true,
+      'start.showGreeting': true,
+      'start.showSearch': true,
+      'appearance.accent': '#60a5fa',
+      'appearance.accentContrast': '#081226',
+      'appearance.radius': 16,
+      'appearance.blur': 26,
+    },
+  },
+  {
+    id: 'contrast',
+    titleKey: 'start.presetContrast',
+    descKey: 'start.presetContrastDesc',
+    swatch: 'linear-gradient(135deg, #000000 0%, #18181b 50%, #facc15 100%)',
+    patch: {
+      'start.layout': 'list',
+      'start.showClock': true,
+      'start.showGreeting': true,
+      'start.showSearch': true,
+      'appearance.accent': '#facc15',
+      'appearance.accentContrast': '#111111',
+      'appearance.radius': 4,
+      'appearance.blur': 0,
+    },
+  },
+];
 
 function t(key, values) {
   let text = strings[key];
@@ -49,6 +118,17 @@ async function saveSettings() {
     'start.links': settings['start.links'],
   });
   paintLinks();
+}
+
+async function applyPatch(patch) {
+  Object.assign(settings, patch);
+  applyTheme();
+  paintBackdrop();
+  paintGreeting();
+  paintClock();
+  paintSearch();
+  paintLinks();
+  await page?.settings?.set?.(patch);
 }
 
 function applyTheme() {
@@ -103,6 +183,10 @@ function paintGreeting() {
 
 function paintClock() {
   const node = document.getElementById('clock');
+  if (clockTimer) {
+    clearInterval(clockTimer);
+    clockTimer = null;
+  }
   if (!value('start.showClock', true)) {
     node.hidden = true;
     return;
@@ -118,13 +202,20 @@ function paintClock() {
     );
   };
   tick();
-  setInterval(tick, 10_000);
+  clockTimer = setInterval(tick, 10_000);
+}
+
+function activeSearchUrl() {
+  const override = String(value('start.searchTarget', '') ?? '').trim();
+  if (override) return override;
+  return engine?.url || '';
 }
 
 function paintSearch() {
   const box = document.getElementById('searchBox');
   const input = document.getElementById('searchInput');
-  const hasEngine = Boolean(engine?.url);
+  const searchUrl = activeSearchUrl();
+  const hasEngine = Boolean(searchUrl);
   box.hidden = !value('start.showSearch', true);
   if (box.hidden) return;
 
@@ -144,11 +235,13 @@ function paintSearch() {
       return;
     }
     if (!hasEngine) return;
-    const target = engine.url.includes('{q}') ? engine.url.replaceAll('{q}', encodeURIComponent(query)) : `${engine.url}${encodeURIComponent(query)}`;
+    const target = searchUrl.includes('{q}') ? searchUrl.replaceAll('{q}', encodeURIComponent(query)) : `${searchUrl}${encodeURIComponent(query)}`;
     location.assign(target);
   };
 
-  if (document.getElementById('welcomeCard').hidden) input.focus({ preventScroll: true });
+  if (document.getElementById('welcomeCard').hidden && document.getElementById('editSheet').hidden) {
+    input.focus({ preventScroll: true });
+  }
 }
 
 function looksLikeScheme(text) {
@@ -232,24 +325,214 @@ async function paintOcromExperience(accountChanged = false) {
 function paintFoot() {
   const foot = document.getElementById('foot');
   clear(foot);
-  foot.append(el('button', { type: 'button', text: t('start.editLinks'), onclick: openEditor }));
+  foot.append(el('button', { type: 'button', text: t('start.customize'), onclick: openEditor }));
+}
+
+function matchesPreset(preset) {
+  return Object.entries(preset.patch).every(([key, expected]) => {
+    const current = value(key, undefined);
+    if (typeof expected === 'number') return Number(current) === expected;
+    if (typeof expected === 'string') return String(current ?? '').toLowerCase() === expected.toLowerCase();
+    return Boolean(current) === Boolean(expected);
+  });
 }
 
 function openEditor() {
   const sheet = document.getElementById('editSheet');
+  const closeBtn = document.getElementById('drawerClose');
+  const doneBtn = document.getElementById('linkClose');
+  const themeHost = document.getElementById('themeSegmented');
+  const presetHost = document.getElementById('presetGrid');
+  const toggleHost = document.getElementById('displayToggles');
+  const layoutHost = document.getElementById('layoutSegmented');
+  const bgUrlInput = document.getElementById('bgUrlInput');
+  const bgOverlayInput = document.getElementById('bgOverlayInput');
+  const bgOverlayValue = document.getElementById('bgOverlayValue');
+  const bgResetBtn = document.getElementById('bgReset');
+  const searchSelect = document.getElementById('searchEngineSelect');
+  const searchCustomInput = document.getElementById('searchCustomInput');
   const editor = document.getElementById('linkEditor');
 
-  document.getElementById('editTitle').textContent = t('start.title');
-  document.getElementById('editHint').textContent = t('start.hint');
+  document.getElementById('editTitle').textContent = t('start.customizeTitle');
+  document.getElementById('editHint').textContent = t('start.customizeHint');
+  document.getElementById('themeSectionTitle').textContent = t('start.themeSection');
+  document.getElementById('presetsSectionTitle').textContent = t('start.presetsSection');
+  document.getElementById('displaySectionTitle').textContent = t('start.displaySection');
+  document.getElementById('layoutLabel').textContent = t('start.layoutLabel');
+  document.getElementById('backgroundSectionTitle').textContent = t('start.backgroundSection');
+  document.getElementById('bgOverlayLabel').textContent = t('start.backgroundOverlay');
+  bgUrlInput.placeholder = t('start.backgroundUrlPlaceholder');
+  bgResetBtn.textContent = t('start.backgroundReset');
+  document.getElementById('searchSectionTitle').textContent = t('start.searchSection');
+  searchCustomInput.placeholder = t('start.searchCustomPlaceholder');
+  document.getElementById('linksSectionTitle').textContent = t('start.title');
+  document.getElementById('linksSectionHint').textContent = t('start.hint');
   document.getElementById('linkAdd').textContent = t('start.addLink');
-  document.getElementById('linkClose').textContent = t('start.done');
+  doneBtn.textContent = t('start.done');
+  closeBtn.innerHTML = icon('close');
+  closeBtn.setAttribute('aria-label', t('start.close'));
 
-  function render() {
+  function renderTheme() {
+    clear(themeHost);
+    const current = value('appearance.theme', 'system');
+    const modes = [
+      { id: 'system', icon: 'monitor', label: t('start.themeSystem') },
+      { id: 'light', icon: 'sun', label: t('start.themeLight') },
+      { id: 'dark', icon: 'moon', label: t('start.themeDark') },
+    ];
+    for (const mode of modes) {
+      themeHost.append(
+        el('button', {
+          class: 'segmentedBtn',
+          type: 'button',
+          'aria-pressed': String(current === mode.id),
+          onclick: async () => {
+            await applyPatch({ 'appearance.theme': mode.id });
+            renderTheme();
+          },
+        }, [
+          el('span', { html: icon(mode.icon), 'aria-hidden': 'true' }),
+          el('span', { text: mode.label }),
+        ]),
+      );
+    }
+  }
+
+  function renderPresets() {
+    clear(presetHost);
+    for (const preset of DESIGN_PRESETS) {
+      presetHost.append(
+        el('button', {
+          class: 'presetCard',
+          type: 'button',
+          'aria-pressed': String(matchesPreset(preset)),
+          onclick: async () => {
+            await applyPatch(preset.patch);
+            renderAll();
+          },
+        }, [
+          el('span', { class: 'presetSwatch', style: `background: ${preset.swatch}`, 'aria-hidden': 'true' }),
+          el('strong', { text: t(preset.titleKey) }),
+          el('span', { text: t(preset.descKey) }),
+        ]),
+      );
+    }
+  }
+
+  function renderToggles() {
+    clear(toggleHost);
+    const items = [
+      { key: 'start.showClock', label: t('start.showClock') },
+      { key: 'start.showGreeting', label: t('start.showGreeting') },
+      { key: 'start.showSearch', label: t('start.showSearch') },
+    ];
+    for (const item of items) {
+      const checkbox = el('input', { type: 'checkbox' });
+      checkbox.checked = Boolean(value(item.key, true));
+      checkbox.addEventListener('change', async () => {
+        await applyPatch({ [item.key]: checkbox.checked });
+        renderPresets();
+      });
+      toggleHost.append(
+        el('label', { class: 'toggleRow' }, [
+          el('span', { text: item.label }),
+          checkbox,
+        ]),
+      );
+    }
+  }
+
+  function renderLayout() {
+    clear(layoutHost);
+    const current = value('start.layout', 'grid');
+    const layouts = [
+      { id: 'grid', label: t('start.layoutGrid') },
+      { id: 'list', label: t('start.layoutList') },
+      { id: 'minimal', label: t('start.layoutMinimal') },
+    ];
+    for (const layout of layouts) {
+      layoutHost.append(
+        el('button', {
+          class: 'segmentedBtn',
+          type: 'button',
+          text: layout.label,
+          'aria-pressed': String(current === layout.id),
+          onclick: async () => {
+            await applyPatch({ 'start.layout': layout.id });
+            renderLayout();
+            renderPresets();
+          },
+        }),
+      );
+    }
+  }
+
+  function renderBackground() {
+    bgUrlInput.value = String(value('start.background', '') ?? '');
+    const overlay = Number(value('start.backgroundOverlay', 0.25));
+    bgOverlayInput.value = String(overlay);
+    bgOverlayValue.textContent = `${Math.round(overlay * 100)}%`;
+
+    bgUrlInput.onchange = () => void applyPatch({ 'start.background': bgUrlInput.value.trim() });
+    bgOverlayInput.oninput = () => {
+      const next = Number(bgOverlayInput.value);
+      bgOverlayValue.textContent = `${Math.round(next * 100)}%`;
+      settings['start.backgroundOverlay'] = next;
+      paintBackdrop();
+    };
+    bgOverlayInput.onchange = () => void applyPatch({ 'start.backgroundOverlay': Number(bgOverlayInput.value) });
+    bgResetBtn.onclick = async () => {
+      await applyPatch({ 'start.background': '', 'start.backgroundOverlay': 0.25 });
+      renderBackground();
+    };
+  }
+
+  function renderSearchEngines() {
+    clear(searchSelect);
+    const current = String(value('start.searchTarget', '') ?? '').trim();
+    searchSelect.append(el('option', { value: '', text: t('start.searchDefault') }));
+    let matchedKnown = current === '';
+    for (const entry of engines) {
+      if (!entry?.url) continue;
+      if (entry.url === current) matchedKnown = true;
+      searchSelect.append(el('option', { value: entry.url, text: entry.name || entry.url }));
+    }
+    searchSelect.append(el('option', { value: '__custom__', text: t('start.searchCustom') }));
+    searchSelect.value = matchedKnown ? current : '__custom__';
+    searchCustomInput.hidden = searchSelect.value !== '__custom__';
+    searchCustomInput.value = matchedKnown ? '' : current;
+
+    searchSelect.onchange = () => {
+      if (searchSelect.value === '__custom__') {
+        searchCustomInput.hidden = false;
+        searchCustomInput.focus();
+        return;
+      }
+      searchCustomInput.hidden = true;
+      searchCustomInput.value = '';
+      void applyPatch({ 'start.searchTarget': searchSelect.value });
+    };
+    searchCustomInput.onchange = () => {
+      void applyPatch({ 'start.searchTarget': searchCustomInput.value.trim() });
+    };
+  }
+
+  function renderLinks() {
     clear(editor);
     const entries = [...(value('start.links', []) ?? [])];
     entries.forEach((entry, index) => {
-      const title = el('input', { type: 'text', value: entry.title ?? '', placeholder: 'Titel' });
-      const url = el('input', { type: 'text', value: entry.url ?? '', placeholder: 'https://' });
+      const title = el('input', {
+        type: 'text',
+        value: entry.title ?? '',
+        placeholder: t('start.linkTitlePlaceholder'),
+        'aria-label': t('start.linkTitlePlaceholder'),
+      });
+      const url = el('input', {
+        type: 'text',
+        value: entry.url ?? '',
+        placeholder: t('start.linkUrlPlaceholder'),
+        'aria-label': t('start.linkUrlPlaceholder'),
+      });
       const commit = () => {
         entries[index] = { title: title.value, url: url.value };
         settings['start.links'] = entries;
@@ -257,38 +540,95 @@ function openEditor() {
       };
       title.addEventListener('change', commit);
       url.addEventListener('change', commit);
+
+      const moveUp = el('button', {
+        class: 'iconButton rotateUp',
+        type: 'button',
+        html: icon('chevronDown'),
+        title: t('start.moveUp'),
+        'aria-label': t('start.moveUp'),
+        onclick: () => {
+          if (index === 0) return;
+          [entries[index - 1], entries[index]] = [entries[index], entries[index - 1]];
+          settings['start.links'] = entries;
+          saveSettings();
+          renderLinks();
+        },
+      });
+      moveUp.disabled = index === 0;
+
+      const moveDown = el('button', {
+        class: 'iconButton',
+        type: 'button',
+        html: icon('chevronDown'),
+        title: t('start.moveDown'),
+        'aria-label': t('start.moveDown'),
+        onclick: () => {
+          if (index >= entries.length - 1) return;
+          [entries[index], entries[index + 1]] = [entries[index + 1], entries[index]];
+          settings['start.links'] = entries;
+          saveSettings();
+          renderLinks();
+        },
+      });
+      moveDown.disabled = index >= entries.length - 1;
+
+      const remove = el('button', {
+        class: 'iconButton',
+        type: 'button',
+        html: icon('trash'),
+        title: t('start.removeLink'),
+        'aria-label': t('start.removeLink'),
+        onclick: () => {
+          entries.splice(index, 1);
+          settings['start.links'] = entries;
+          saveSettings();
+          renderLinks();
+        },
+      });
+
       editor.append(
         el('div', { class: 'listItem' }, [
-          title,
-          url,
-          el('button', {
-            class: 'iconButton',
-            type: 'button',
-            html: icon('trash'),
-            title: t('start.done'),
-            onclick: () => {
-              entries.splice(index, 1);
-              settings['start.links'] = entries;
-              saveSettings();
-              render();
-            },
-          }),
+          el('div', { class: 'listItemFields' }, [title, url]),
+          el('div', { class: 'listItemActions' }, [moveUp, moveDown, remove]),
         ]),
       );
     });
   }
 
-  render();
-  sheet.hidden = false;
+  function renderAll() {
+    renderTheme();
+    renderPresets();
+    renderToggles();
+    renderLayout();
+    renderBackground();
+    renderSearchEngines();
+    renderLinks();
+  }
 
-  document.getElementById('linkAdd').onclick = () => {
-    settings['start.links'] = [...(settings['start.links'] ?? []), { title: '', url: '' }];
-    render();
-  };
-  document.getElementById('linkClose').onclick = async () => {
+  const closeDrawer = async () => {
+    window.removeEventListener('keydown', onKeyDown);
     await saveSettings();
     sheet.hidden = true;
   };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape' && !sheet.hidden) {
+      event.preventDefault();
+      void closeDrawer();
+    }
+  };
+
+  renderAll();
+  sheet.hidden = false;
+  window.addEventListener('keydown', onKeyDown);
+
+  document.getElementById('linkAdd').onclick = () => {
+    settings['start.links'] = [...(settings['start.links'] ?? []), { title: '', url: '' }];
+    renderLinks();
+  };
+  closeBtn.onclick = () => void closeDrawer();
+  doneBtn.onclick = () => void closeDrawer();
 }
 
 function flatten(source, prefix = '', target = {}) {
@@ -363,7 +703,7 @@ function paintWelcomeCard() {
 async function boot() {
   await loadSettings();
   strings = await loadStrings();
-  const engines = (await page?.search?.engines?.()) ?? [];
+  engines = (await page?.search?.engines?.()) ?? [];
   engine = engines[0] ?? null;
 
   applyTheme();
