@@ -436,77 +436,319 @@ html[data-theme="light"] .ecosystemIcon img { filter: invert(1); }
 
 .editSheet {
   position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgb(0 0 0 / 55%);
-  backdrop-filter: blur(8px);
-  z-index: 10;
-  animation: nhFadeIn 180ms var(--easeOut);
+  inset: 0 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 20;
 }
 
 .editSheet[hidden] {
   display: none;
 }
 
-.editCard {
-  width: min(620px, calc(100vw - 40px));
-  max-height: 80vh;
-  overflow-y: auto;
-  padding: 24px;
-  border-radius: var(--radiusLarge);
-  background: var(--surface);
+.editCard.drawerCard {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 16px));
+  height: 100%;
+  max-height: 100vh;
+  padding: 0;
+  border-radius: var(--radiusLarge) 0 0 var(--radiusLarge);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(var(--blur));
   border: 1px solid var(--borderSoft);
-  box-shadow: var(--shadow);
-  animation: nhCardScale 200ms var(--easeOut);
+  border-right: 0;
+  box-shadow: -14px 0 42px rgb(0 0 0 / 32%);
+  animation: nhDrawerIn 220ms var(--easeOut);
+  box-sizing: border-box;
 }
 
-@keyframes nhCardScale {
+@keyframes nhDrawerIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translate3d(0, 8px, 0);
+    transform: translate3d(28px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: scale(1) translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-.editCard h2 {
-  margin: 0 0 6px;
-  font-size: 1.2em;
+.drawerHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--borderSoft);
+  flex: none;
+}
+
+.drawerHeader h2 {
+  margin: 0 0 4px;
+  font-size: 1.15em;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .editHint {
-  margin: 0 0 18px;
+  margin: 0;
   color: var(--textDim);
-  font-size: 0.9em;
+  font-size: 0.84em;
+  line-height: 1.35;
 }
 
-.listEditor {
+.drawerBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.drawerFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--borderSoft);
+  flex: none;
+}
+
+.drawerSection {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--borderSoft);
 }
 
-.listItem {
-  display: flex;
-  gap: 8px;
+.drawerSection:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.drawerSectionTitle {
+  margin: 0;
+  font-size: 0.78em;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--textDim);
+}
+
+.drawerSectionHint {
+  margin: -4px 0 2px;
+  font-size: 0.82em;
+  color: var(--textDim);
+}
+
+.drawerFieldLabel {
+  font-size: 0.86em;
+  color: var(--textDim);
+  margin-top: 4px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radiusSmall);
+  background: var(--bg);
+  border: 1px solid var(--borderSoft);
+}
+
+.segmentedBtn {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: calc(var(--radiusSmall) - 2px);
+  background: transparent;
+  color: var(--textDim);
+  font-size: 0.84em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--anim) var(--easeOut), color var(--anim) var(--easeOut);
 }
 
-.listItem input {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 12px;
+.segmentedBtn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.segmentedBtn:hover {
+  color: var(--text);
+  background: var(--surfaceAlt);
+}
+
+.segmentedBtn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--onAccent);
+}
+
+.presetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.presetCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 11px;
+  border: 1px solid var(--borderSoft);
+  border-radius: var(--radiusSmall);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--anim) var(--easeOut), background var(--anim) var(--easeOut), transform var(--anim) var(--easeOut);
+}
+
+.presetCard:hover {
+  border-color: var(--border);
+  background: var(--surfaceAlt);
+}
+
+.presetCard[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.presetSwatch {
+  width: 100%;
+  height: 22px;
+  border-radius: 5px;
+  margin-bottom: 3px;
+  border: 1px solid rgb(255 255 255 / 12%);
+}
+
+.presetCard strong {
+  font-size: 0.88em;
+  font-weight: 600;
+}
+
+.presetCard span {
+  font-size: 0.76em;
+  color: var(--textDim);
+  line-height: 1.25;
+}
+
+.toggleList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: var(--radiusSmall);
+  background: var(--bg);
+  border: 1px solid var(--borderSoft);
+  font-size: 0.88em;
+  cursor: pointer;
+}
+
+.toggleRow input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: none;
+}
+
+.drawerInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 11px;
   border: 1px solid var(--border);
   border-radius: var(--radiusSmall);
   background: var(--bg);
   color: var(--text);
   outline: none;
-  font-size: 0.92em;
+  font-size: 0.88em;
+  user-select: text;
+  transition: border-color var(--anim) var(--easeOut), box-shadow var(--anim) var(--easeOut);
+}
+
+.drawerInput:focus {
+  border-color: var(--accent);
+  box-shadow: var(--shadowFocus);
+}
+
+.sliderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sliderValue {
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+  color: var(--textDim);
+}
+
+.drawerRange {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.listEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--radiusSmall);
+  background: var(--bg);
+  border: 1px solid var(--borderSoft);
+}
+
+.listItemFields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.listItemActions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.listItem input {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radiusSmall);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  font-size: 0.85em;
   user-select: text;
   transition: border-color var(--anim) var(--easeOut), box-shadow var(--anim) var(--easeOut);
 }
@@ -514,6 +756,20 @@ html[data-theme="light"] .ecosystemIcon img { filter: invert(1); }
 .listItem input:focus {
   border-color: var(--accent);
   box-shadow: var(--shadowFocus);
+}
+
+.iconButton.rotateUp svg {
+  transform: rotate(180deg);
+}
+
+.iconButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.iconButton:disabled:hover {
+  background: transparent;
+  color: var(--textDim);
 }
 
 .button {

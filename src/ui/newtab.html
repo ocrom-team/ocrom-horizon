@@ -94,17 +94,68 @@
       <footer class="foot" id="foot"></footer>
     </main>
 
-    <div class="editSheet" id="editSheet" hidden>
-      <div class="editCard">
-        <h2 id="editTitle"></h2>
-        <p class="editHint" id="editHint"></p>
-        <div class="listEditor" id="linkEditor"></div>
-        <div class="actionRow" style="margin-top: 14px">
-          <button class="button primary" id="linkAdd" type="button"></button>
-          <button class="button" id="linkClose" type="button"></button>
+    <aside class="editSheet customizeDrawer" id="editSheet" role="dialog" aria-modal="false" aria-labelledby="editTitle" hidden>
+      <div class="editCard drawerCard">
+        <header class="drawerHeader">
+          <div>
+            <h2 id="editTitle"></h2>
+            <p class="editHint" id="editHint"></p>
+          </div>
+          <button class="iconButton drawerClose" id="drawerClose" type="button"></button>
+        </header>
+
+        <div class="drawerBody">
+          <section class="drawerSection" aria-labelledby="themeSectionTitle">
+            <h3 class="drawerSectionTitle" id="themeSectionTitle"></h3>
+            <div class="segmented" id="themeSegmented" role="group"></div>
+          </section>
+
+          <section class="drawerSection" aria-labelledby="presetsSectionTitle">
+            <h3 class="drawerSectionTitle" id="presetsSectionTitle"></h3>
+            <div class="presetGrid" id="presetGrid"></div>
+          </section>
+
+          <section class="drawerSection" aria-labelledby="displaySectionTitle">
+            <h3 class="drawerSectionTitle" id="displaySectionTitle"></h3>
+            <div class="toggleList" id="displayToggles"></div>
+            <label class="drawerFieldLabel" id="layoutLabel"></label>
+            <div class="segmented" id="layoutSegmented" role="group"></div>
+          </section>
+
+          <section class="drawerSection" aria-labelledby="backgroundSectionTitle">
+            <h3 class="drawerSectionTitle" id="backgroundSectionTitle"></h3>
+            <input class="drawerInput" id="bgUrlInput" type="text" spellcheck="false" autocomplete="off" />
+            <div class="sliderRow">
+              <label class="drawerFieldLabel" for="bgOverlayInput" id="bgOverlayLabel"></label>
+              <span class="sliderValue" id="bgOverlayValue"></span>
+            </div>
+            <input class="drawerRange" id="bgOverlayInput" type="range" min="0" max="1" step="0.05" />
+            <div class="actionRow">
+              <button class="button" id="bgReset" type="button"></button>
+            </div>
+          </section>
+
+          <section class="drawerSection" aria-labelledby="searchSectionTitle">
+            <h3 class="drawerSectionTitle" id="searchSectionTitle"></h3>
+            <select class="drawerInput" id="searchEngineSelect"></select>
+            <input class="drawerInput" id="searchCustomInput" type="text" spellcheck="false" autocomplete="off" hidden />
+          </section>
+
+          <section class="drawerSection" aria-labelledby="linksSectionTitle">
+            <h3 class="drawerSectionTitle" id="linksSectionTitle"></h3>
+            <p class="drawerSectionHint" id="linksSectionHint"></p>
+            <div class="listEditor" id="linkEditor"></div>
+            <div class="actionRow" style="margin-top: 10px">
+              <button class="button primary" id="linkAdd" type="button"></button>
+            </div>
+          </section>
         </div>
+
+        <footer class="drawerFooter">
+          <button class="button primary" id="linkClose" type="button"></button>
+        </footer>
       </div>
-    </div>
+    </aside>
 
     <script type="module" src="js/newtab.js"></script>
   </body>
