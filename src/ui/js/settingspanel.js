@@ -172,6 +172,18 @@ function normalise(value) {
   return '#000000';
 }
 
+function iconButton(name, label, onClick) {
+  const button = el('button', {
+    class: 'iconButton',
+    type: 'button',
+    html: icon(name),
+    title: label,
+    'aria-label': label,
+  });
+  button.addEventListener('click', onClick);
+  return button;
+}
+
 function listControl(definition) {
   const key = definition.key;
   const editor = el('div', { class: 'listEditor' });
@@ -207,13 +219,13 @@ function listControl(definition) {
             const input = el('input', { class: 'textInput', type: 'text', value: item[field] ?? '', placeholder: field });
             input.addEventListener('change', () => {
               items[index][field] = input.value;
-              commit(items);
+              write(key, items);
             });
             return input;
           }),
         ),
-        moveButton(items, index, -1, key),
-        moveButton(items, index, 1, key),
+        moveButton(items, index, -1, key, render),
+        moveButton(items, index, 1, key, render),
         iconButton('trash', t('action.remove'), () => {
           items.splice(index, 1);
           commit(items);
@@ -238,14 +250,17 @@ function listControl(definition) {
   return editor;
 }
 
-function moveButton(items, index, delta, key) {
+function moveButton(items, index, delta, key, onMoved) {
   const target = index + delta;
-  return iconButton(delta < 0 ? 'back' : 'forward', delta < 0 ? t('action.up') : t('action.down'), () => {
+  const btn = iconButton(delta < 0 ? 'back' : 'forward', delta < 0 ? t('action.up') : t('action.down'), async () => {
     if (target < 0 || target >= items.length) return;
     const [item] = items.splice(index, 1);
     items.splice(target, 0, item);
-    write(key, items);
+    await write(key, items);
+    onMoved?.();
   });
+  btn.disabled = target < 0 || target >= items.length;
+  return btn;
 }
 
 function pairControl(definition) {
@@ -256,17 +271,23 @@ function pairControl(definition) {
     clear(editor);
     const pairs = Object.entries(valueAt(key) ?? {});
 
-    pairs.forEach(([name, value], index) => {
-      const nameInput = el('input', { class: 'textInput', type: 'text', value: name, placeholder: t('settings.pair.key') });
-      const valueInput = el('input', { class: 'textInput', type: 'text', value, placeholder: t('settings.pair.value') });
+    pairs.forEach(([initialName, initialValue]) => {
+      let currentName = initialName;
+      const nameInput = el('input', { class: 'textInput', type: 'text', value: initialName, placeholder: t('settings.pair.key') });
+      const valueInput = el('input', { class: 'textInput', type: 'text', value: initialValue, placeholder: t('settings.pair.value') });
       const update = async () => {
+        const nextName = nameInput.value.trim();
+        if (!nextName) {
+          nameInput.value = currentName;
+          return;
+        }
         const next = {};
         for (const [entryName, entryValue] of Object.entries(valueAt(key) ?? {})) {
-          if (entryName === name) next[nameInput.value.trim()] = valueInput.value;
+          if (entryName === currentName) next[nextName] = valueInput.value;
           else next[entryName] = entryValue;
         }
+        currentName = nextName;
         await write(key, next);
-        render();
       };
       nameInput.addEventListener('change', update);
       valueInput.addEventListener('change', update);
@@ -275,7 +296,7 @@ function pairControl(definition) {
           el('div', { class: 'listItemFields' }, [nameInput, valueInput]),
           iconButton('trash', t('action.remove'), () => {
             const next = { ...(valueAt(key) ?? {}) };
-            delete next[name];
+            delete next[currentName];
             write(key, next).then(render);
           }),
         ]),
@@ -298,12 +319,22 @@ function pairControl(definition) {
   return editor;
 }
 
+let activeShortcutListener = null;
+
+function clearShortcutListener() {
+  if (activeShortcutListener) {
+    window.removeEventListener('keydown', activeShortcutListener, true);
+    activeShortcutListener = null;
+  }
+}
+
 function shortcutControl(definition) {
   const key = definition.key;
   const editor = el('div', { class: 'listEditor' });
   const defaults = shortcutDefaults();
 
   function render() {
+    clearShortcutListener();
     clear(editor);
     const custom = valueAt(key) ?? {};
     const names = [...new Set([...Object.keys(defaults), ...Object.keys(custom)])].sort();
@@ -312,17 +343,27 @@ function shortcutControl(definition) {
       const display = el('button', { class: 'button', type: 'button', style: { minWidth: '170px', justifyContent: 'center' } });
       display.textContent = custom[action] || defaults[action] || t('shortcuts.unset');
       display.addEventListener('click', () => {
+        clearShortcutListener();
         display.textContent = t('shortcuts.press');
         const listener = (event) => {
           event.preventDefault();
           event.stopPropagation();
-          window.removeEventListener('keydown', listener, true);
+          if (['Control', 'Alt', 'Shift', 'Meta'].includes(event.key)) return;
+          clearShortcutListener();
+          if (event.key === 'Escape') {
+            render();
+            return;
+          }
           const combo = comboFrom(event);
+          if (!combo) {
+            render();
+            return;
+          }
           const next = { ...(valueAt(key) ?? {}) };
-          if (combo) next[action] = combo;
-          else delete next[action];
+          next[action] = combo;
           write(key, next).then(render);
         };
+        activeShortcutListener = listener;
         window.addEventListener('keydown', listener, true);
       });
 
@@ -508,16 +549,19 @@ export function openSettings(initialSection = 'general') {
     id: section.id,
     icon: section.icon,
     labelKey: section.titleKey,
-    render: () => page(section, schema.options.filter((option) => option.section === section.id).map((option) => option.key)),
+    render: () => {
+      clearShortcutListener();
+      return page(section, schema.options.filter((option) => option.section === section.id).map((option) => option.key));
+    },
   }));
 
-  const start = Math.max(0, nav.findIndex((item) => item.id === initialSection));
-  if (start > 0) {
-    const [item] = nav.splice(start, 1);
-    nav.unshift(item);
-  }
-
-  openModal({ title: t('menu.settings'), iconName: 'gear', nav });
+  openModal({
+    title: t('menu.settings'),
+    iconName: 'gear',
+    nav,
+    activeId: initialSection,
+    onClose: () => clearShortcutListener(),
+  });
 }
 
 export function settingsSnapshot() {

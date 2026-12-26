@@ -1,4 +1,4 @@
-import { $, el, clear, prettyUrl } from './util.js';
+import { $, el, clear, prettyUrl, safeIconImage } from './util.js';
 import { icon } from './icons.js';
 import { setStrings, t, applyTranslations } from './i18n.js';
 import { setSettings, get } from './store.js';
@@ -108,8 +108,8 @@ function bind() {
   $('#omniStar').innerHTML = icon('star');
   $('#findButton').innerHTML = icon('find');
   $('#findIcon').innerHTML = icon('search');
-  $('#findPrev').innerHTML = icon('back');
-  $('#findNext').innerHTML = icon('forward');
+  $('#findPrev').innerHTML = icon('collapse');
+  $('#findNext').innerHTML = icon('expand');
   $('#findClose').innerHTML = icon('close');
   $('#downloadsButton').innerHTML = icon('download');
   $('#extensionsButton').innerHTML = icon('puzzle');
@@ -233,20 +233,20 @@ async function renderExtensions() {
         title: info?.name ?? entry.name,
         'aria-label': info?.name ?? entry.name,
       });
-      let iconHtml = icon('puzzle');
       if (entry.iconUrl || info?.iconUrl) {
         const src = entry.iconUrl || info?.iconUrl;
-        iconHtml = `<img src="${src}" alt="" style="width:16px;height:16px;border-radius:3px;display:block" />`;
+        button.append(safeIconImage(src, 16, icon('puzzle'), 3));
       } else if (info?.icons) {
         const sizes = Object.keys(info.icons).map((k) => Number(k)).sort((a, b) => a - b);
         const best = sizes[sizes.length - 1];
-        iconHtml = `<img src="${info.icons[String(best)]}" alt="" style="width:16px;height:16px;border-radius:3px;display:block" />`;
+        button.append(safeIconImage(info.icons[String(best)], 16, icon('puzzle'), 3));
       } else if (info?.action?.defaultIcon) {
         const icons = info.action.defaultIcon;
         const src = typeof icons === 'string' ? icons : icons[Object.keys(icons).pop()];
-        iconHtml = `<img src="${src}" alt="" style="width:16px;height:16px;border-radius:3px;display:block" />`;
+        button.append(safeIconImage(src, 16, icon('puzzle'), 3));
+      } else {
+        button.innerHTML = icon('puzzle');
       }
-      button.innerHTML = iconHtml;
       host.append(button);
     }
   } catch {

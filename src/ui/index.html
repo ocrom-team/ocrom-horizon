@@ -17,21 +17,21 @@
   </head>
   <body>
     <div class="shell" id="shell">
-      <div class="tabstrip" id="tabstrip" role="tablist">
+      <div class="tabstrip" id="tabstrip">
         <div class="titlebarGrip"></div>
-        <div class="tabs" id="tabs"></div>
+        <div class="tabs" id="tabs" role="tablist"></div>
         <button class="tabAction newTab" id="newTab" type="button" title="Neuer Tab" aria-label="Neuer Tab"></button>
-        <div class="windowButtons" id="windowButtons">
-          <button class="windowButton" data-window="minimize" type="button" title="Minimieren" aria-label="Minimieren">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" /></svg>
-          </button>
-          <button class="windowButton" data-window="maximize" type="button" title="Maximieren" aria-label="Maximieren">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1.2" /></svg>
-          </button>
-          <button class="windowButton windowButtonDanger" data-window="close" type="button" title="Schließen" aria-label="Schließen">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
-          </button>
-        </div>
+      </div>
+      <div class="windowButtons" id="windowButtons">
+        <button class="windowButton" data-window="minimize" type="button" title="Minimieren" aria-label="Minimieren">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" /></svg>
+        </button>
+        <button class="windowButton" data-window="maximize" type="button" title="Maximieren" aria-label="Maximieren">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1.2" /></svg>
+        </button>
+        <button class="windowButton windowButtonDanger" data-window="close" type="button" title="Schließen" aria-label="Schließen">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+        </button>
       </div>
 
       <div class="toolbar" id="toolbar">
@@ -79,7 +79,7 @@
         <span class="findIcon" id="findIcon"></span>
         <input class="findInput" id="findInput" type="text" placeholder="In Seite suchen" aria-label="In Seite suchen" />
         <button class="findToggle" id="findMatchCase" type="button" title="Groß-/Kleinschreibung (Alt+C)" aria-label="Groß-/Kleinschreibung">Aa</button>
-        <button class="findToggle" id="findWholeWord" type="button" title="Ganzes Wort (Alt+W)" aria-label="Ganzes Wort">\bW\b</button>
+        <button class="findToggle" id="findWholeWord" type="button" title="Ganzes Wort (Alt+W)" aria-label="Ganzes Wort">W</button>
         <span class="findCount" id="findCount">0/0</span>
         <button class="iconButton small" id="findPrev" type="button" title="Vorheriger Treffer" aria-label="Vorheriger Treffer"></button>
         <button class="iconButton small" id="findNext" type="button" title="Nächster Treffer" aria-label="Nächster Treffer"></button>
@@ -90,7 +90,7 @@
     </div>
 
     <div class="popup" id="popup" hidden></div>
-    <div class="toastStack" id="toastStack"></div>
+    <div class="toastStack" id="toastStack" role="status" aria-live="polite"></div>
 
     <dialog class="modal" id="modal">
       <div class="modalSurface" id="modalSurface">

@@ -459,14 +459,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     btnAutofill.textContent = '⚡ Autofill';
     btnAutofill.onclick = async () => {
       const tabId = Number(new URLSearchParams(window.location.search).get('tabId')) || undefined;
-      await sendMessage('HP_AUTOFILL_ACTIVE_TAB', {
+      const res = await sendMessage('HP_AUTOFILL_ACTIVE_TAB', {
         username: item.username,
         password: item.password,
         tabId,
       });
-      showToast('Autofilled active tab!');
-      if (window.horizonExtension?.closePopup) {
-        setTimeout(() => window.horizonExtension.closePopup(), 300);
+      if (res?.ok) {
+        showToast('Autofilled active tab!');
+        if (window.horizonExtension?.closePopup) {
+          setTimeout(() => window.horizonExtension.closePopup(), 300);
+        }
+      } else {
+        showToast(res?.error || 'Autofill failed.');
       }
     };
     cardBtns.appendChild(btnAutofill);
@@ -541,10 +545,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnFillGenerated.addEventListener('click', async () => {
     const pwd = genPasswordDisplay.textContent;
     const tabId = Number(new URLSearchParams(window.location.search).get('tabId')) || undefined;
-    await sendMessage('HP_AUTOFILL_ACTIVE_TAB', { password: pwd, tabId });
-    showToast('Filled into active tab!');
-    if (window.horizonExtension?.closePopup) {
-      setTimeout(() => window.horizonExtension.closePopup(), 300);
+    const res = await sendMessage('HP_AUTOFILL_ACTIVE_TAB', { password: pwd, tabId });
+    if (res?.ok) {
+      showToast('Filled into active tab!');
+      if (window.horizonExtension?.closePopup) {
+        setTimeout(() => window.horizonExtension.closePopup(), 300);
+      }
+    } else {
+      showToast(res?.error || 'Autofill failed.');
     }
   });
 
@@ -556,7 +564,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     showToast(`Auto-lock set to ${selectAutoLock.options[selectAutoLock.selectedIndex].text}`);
   });
 
+  let exportConfirmTimer = null;
+  const exportOriginalText = btnExportVault.textContent;
   btnExportVault.addEventListener('click', async () => {
+    if (btnExportVault.dataset.armed !== 'true') {
+      btnExportVault.dataset.armed = 'true';
+      btnExportVault.textContent = 'Confirm unencrypted JSON export';
+      showToast('Warning: Backup JSON is unencrypted plaintext! Click again to export.');
+      if (exportConfirmTimer) clearTimeout(exportConfirmTimer);
+      exportConfirmTimer = setTimeout(() => {
+        delete btnExportVault.dataset.armed;
+        btnExportVault.textContent = exportOriginalText;
+      }, 6000);
+      return;
+    }
+    if (exportConfirmTimer) clearTimeout(exportConfirmTimer);
+    delete btnExportVault.dataset.armed;
+    btnExportVault.textContent = exportOriginalText;
+
     const res = await sendMessage('HP_EXPORT_VAULT');
     if (res?.ok && res.data) {
       const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
@@ -566,7 +591,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       a.download = `horizon-pass-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Vault exported!');
+      showToast('Vault exported (unencrypted JSON).');
     } else {
       showToast('Export failed.');
     }
@@ -628,6 +653,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function closeEditModal() {
+    editPassword.type = 'password';
     modalEditLogin.hidden = true;
   }
 

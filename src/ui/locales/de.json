@@ -39,6 +39,7 @@
   },
   "action": {
     "ok": "OK",
+    "confirm": "Bestätigen",
     "cancel": "Abbrechen",
     "close": "Schließen",
     "remove": "Entfernen",
@@ -598,6 +599,7 @@
     "allTabsBookmarked": "Alle Tabs als Lesezeichen gespeichert",
     "browsingDataCleared": "Browserdaten erfolgreich gelöscht",
     "noTabsToBookmark": "Keine speicherbaren Tabs vorhanden",
+    "noWebTabToClip": "Kein Web-Tab zum Einfügen verfügbar",
     "noteCopied": "Notiz in die Zwischenablage kopiert",
     "noVideoFound": "Kein abspielbares Video auf dieser Seite gefunden",
     "pipEntered": "Bild-in-Bild aktiviert",

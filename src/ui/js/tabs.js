@@ -3,6 +3,7 @@ import { icon } from './icons.js';
 import { get } from './store.js';
 import { t } from './i18n.js';
 import { openPopup, closePopup, section } from './popup.js';
+import { promptDialog } from './modal.js';
 
 const GROUP_COLORS = ['#bdbdbd', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#06b6d4', '#ec4899', '#64748b'];
 
@@ -53,9 +54,14 @@ function openGroupColorPicker(group) {
       const customBtn = el('button', {
         class: 'row',
         type: 'button',
-        onclick: () => {
+        onclick: async () => {
           closePopup();
-          const value = prompt(t('menu.groupColorPrompt') || 'Colour (hex):', group.color);
+          const value = await promptDialog({
+            title: t('menu.groupRecolor'),
+            message: t('menu.groupColorPrompt') || 'Colour (hex):',
+            defaultValue: group.color,
+            placeholder: '#bdbdbd',
+          });
           if (value && /^#[0-9a-fA-F]{3,8}$/.test(value.trim())) {
             api().tabs.groupRecolor(group.id, value.trim());
           }
@@ -112,14 +118,24 @@ function buildGroupHeader(group, tabsInGroup) {
     title.replaceWith(input);
     input.focus();
     input.select();
+    let done = false;
+    const cancel = () => {
+      if (done) return;
+      done = true;
+      input.removeEventListener('blur', commit);
+      input.replaceWith(title);
+    };
     const commit = () => {
+      if (done) return;
+      done = true;
+      input.removeEventListener('blur', commit);
       const value = input.value;
       api().tabs.groupRename(group.id, value).then(() => {});
       input.replaceWith(title);
     };
     input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') { event.preventDefault(); commit(); }
-      if (event.key === 'Escape') { input.replaceWith(title); }
+      if (event.key === 'Escape') { event.preventDefault(); cancel(); }
     });
     input.addEventListener('blur', commit);
   });
@@ -226,7 +242,7 @@ function buildTab(tab) {
     node.append(soundBtn);
   }
 
-  const close = el('button', { class: 'tabClose', type: 'button', html: icon('close'), title: t('action.close') || 'Close' });
+  const close = el('button', { class: 'tabClose', type: 'button', html: icon('close'), title: t('action.close') || 'Close', 'aria-label': t('action.close') || 'Close' });
   close.addEventListener('mousedown', (event) => {
     event.stopPropagation();
   });
@@ -241,7 +257,6 @@ function buildTab(tab) {
   node.addEventListener('mousedown', (event) => {
     if (event.button === 1) {
       event.preventDefault();
-      api().tabs.close(tab.id);
       return;
     }
     if (event.button !== 0) return;
@@ -252,7 +267,10 @@ function buildTab(tab) {
   });
 
   node.addEventListener('auxclick', (event) => {
-    if (event.button === 1) api().tabs.close(tab.id);
+    if (event.button === 1) {
+      event.preventDefault();
+      api().tabs.close(tab.id);
+    }
   });
 
   node.addEventListener('contextmenu', (event) => {

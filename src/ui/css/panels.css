@@ -1433,6 +1433,7 @@
 
 .notesToolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding-bottom: 8px;
@@ -1609,6 +1610,7 @@
 
 .stashCardActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
@@ -2056,7 +2058,7 @@
 
 .downloadsFilters button.active {
   background: var(--accent);
-  color: var(--accentContrast, #fff);
+  color: var(--onAccent);
   border-color: var(--accent);
 }
 
@@ -2442,6 +2444,96 @@
   font: 600 1.06rem var(--fontMono);
   letter-spacing: .14em;
   user-select: all;
+}
+
+/* ----------------------------------------------------- miniDialog (confirm/prompt) */
+
+.miniDialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  max-width: min(440px, calc(100vw - 32px));
+  width: 100%;
+}
+
+.miniDialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(6px);
+}
+
+.miniDialogCard {
+  padding: 20px;
+  border-radius: var(--radiusLarge);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.miniDialogTitle {
+  margin: 0 0 8px;
+  font-size: 1.05em;
+  font-weight: 650;
+}
+
+.miniDialogMessage {
+  margin: 0 0 14px;
+  color: var(--textDim);
+  font-size: 0.9em;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.modalBodySingle .modalContent {
+  max-width: 100%;
+}
+
+.downloadsToolbar,
+.downloadsFilters,
+.stashToolbar,
+.tabGroupActions,
+.tabGroupCreatorActions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .modalBody {
+    flex-direction: column;
+  }
+
+  .modalNav {
+    width: 100%;
+    min-width: 0;
+    max-height: 140px;
+    border-right: 0;
+    border-bottom: 1px solid var(--borderSoft);
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .modalNav .navItem {
+    width: auto;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .modalContent {
+    padding: 16px;
+  }
+
+  .textInput,
+  .textInput.wide {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .notesLayout {
+    flex-direction: column;
+  }
 }
 
 

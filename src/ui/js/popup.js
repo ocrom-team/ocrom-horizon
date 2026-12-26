@@ -42,7 +42,7 @@ export function closePopup() {
 }
 
 /** Opens a surface directly beneath the toolbar. `render` receives its host node. */
-export function openPopup({ key = '', align = 'stretch', onClose, render }) {
+export function openPopup({ key = '', align = 'stretch', x, y, onClose, render }) {
   if (card && currentKey === key) {
     closePopup();
     return null;
@@ -53,6 +53,14 @@ export function openPopup({ key = '', align = 'stretch', onClose, render }) {
   card = el('div', {
     class: align === 'right' ? 'popupCard menuCard' : align === 'left' ? 'popupCard menuCard menuCardLeft' : align === 'center' ? 'popupCard paletteCard' : 'popupCard',
   });
+  if (typeof x === 'number' && typeof y === 'number') {
+    const maxLeft = Math.max(8, window.innerWidth - 280);
+    card.style.position = 'fixed';
+    card.style.left = `${Math.max(8, Math.min(x, maxLeft))}px`;
+    card.style.top = `${Math.max(8, Math.min(y, Math.max(8, window.innerHeight - 120)))}px`;
+    card.style.marginLeft = '0';
+    card.style.marginRight = '0';
+  }
   host.append(card);
   currentKey = key;
   closeHandler = typeof onClose === 'function' ? onClose : null;
@@ -71,10 +79,11 @@ export function section(labelKey) {
   return el('div', { class: 'popupSection', text: t(labelKey) });
 }
 
-export function row({ iconName, iconHtml, title, subtitle, aside, selected, onSelect, trailing }) {
+export function row({ iconName, iconHtml, iconNode, title, subtitle, aside, selected, onSelect, trailing }) {
   const button = el('button', { class: `row${selected ? ' rowSelected' : ''}`, type: 'button' });
   button.addEventListener('click', () => onSelect?.(button));
-  if (iconHtml) button.append(el('span', { class: 'rowIcon', html: iconHtml }));
+  if (iconNode) button.append(el('span', { class: 'rowIcon' }, [iconNode]));
+  else if (iconHtml) button.append(el('span', { class: 'rowIcon', html: iconHtml }));
   else if (iconName) button.append(el('span', { class: 'rowIcon', html: icon(iconName) }));
   button.append(
     el('span', { class: 'rowBody' }, [

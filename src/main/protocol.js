@@ -80,6 +80,8 @@ function resolveRequest(url) {
     if (pathname.endsWith('.html')) {
       const index = safeJoin(root, `/${host}.html`);
       if (index && existsSync(index)) return index;
+      const newtab = safeJoin(UI_ROOT, '/newtab.html');
+      if (root === UI_ROOT && newtab && existsSync(newtab)) return newtab;
     }
     return null;
   }

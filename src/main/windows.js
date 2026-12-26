@@ -184,9 +184,10 @@ export class BrowserSurface {
     }
 
     this.chromeView.setVisible(true);
-    const edge = Math.min(Math.max(this.chromeHeight, this.popupBottom), height);
+    const chromeTop = Math.min(Math.max(0, this.chromeHeight), height);
+    const edge = Math.min(Math.max(chromeTop, this.popupBottom), height);
     this.chromeView.setBounds({ x: 0, y: 0, width, height: edge });
-    this.contentView?.setBounds({ x: 0, y: edge, width, height: Math.max(0, height - edge) });
+    this.contentView?.setBounds({ x: 0, y: chromeTop, width, height: Math.max(0, height - chromeTop) });
   }
 
   setFullChrome(enabled) {

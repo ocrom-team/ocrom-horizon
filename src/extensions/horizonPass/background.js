@@ -344,18 +344,23 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           };
 
           const existingIndex = cachedVaultItems.findIndex((it) => it.id === id);
-          if (existingIndex >= 0) {
-            cachedVaultItems[existingIndex] = { ...cachedVaultItems[existingIndex], ...entry };
+          const dupIndex = existingIndex >= 0
+            ? -1
+            : cachedVaultItems.findIndex((it) => it.domain === domain && it.username === entry.username);
+          const matchIndex = existingIndex >= 0 ? existingIndex : dupIndex;
+
+          if (matchIndex >= 0) {
+            const existing = cachedVaultItems[matchIndex];
+            cachedVaultItems[matchIndex] = {
+              ...existing,
+              ...entry,
+              id: existing.id,
+              favorite: itemData.favorite !== undefined ? Boolean(itemData.favorite) : Boolean(existing.favorite),
+              createdAt: itemData.createdAt || existing.createdAt || now,
+              updatedAt: now,
+            };
           } else {
-            // Check if matching domain and username exists to avoid clutter
-            const dupIndex = cachedVaultItems.findIndex(
-              (it) => it.domain === domain && it.username === entry.username,
-            );
-            if (dupIndex >= 0) {
-              cachedVaultItems[dupIndex] = { ...cachedVaultItems[dupIndex], ...entry };
-            } else {
-              cachedVaultItems.push(entry);
-            }
+            cachedVaultItems.push(entry);
           }
 
           await persistVault();

@@ -136,8 +136,8 @@ html[data-tabbar="hidden"] .tabstrip {
   display: none;
 }
 
-html[data-tabbar="bottom"] .shell {
-  flex-direction: column-reverse;
+html[data-tabbar="bottom"] .tabstrip {
+  order: 99;
 }
 
 * {

@@ -6,6 +6,7 @@ import { activeTab, allTabs } from './tabs.js';
 import { openMediaControls } from './menu.js';
 import { toast } from './toast.js';
 import { openQrCode, openCookieInspector, openSitePermissions, openTabGroups } from './panels.js';
+import { promptDialog } from './modal.js';
 
 const api = () => window.horizon;
 
@@ -330,13 +331,6 @@ export function openCommandPalette() {
             run: () => { if (current) api().tabs.muteOthers(current.id); },
           },
           {
-            id: 'unmuteAll',
-            title: t('commandPalette.unmuteAll'),
-            category: t('commandPalette.categoryCommand'),
-            icon: 'volume',
-            run: () => api().tabs.muteAll(false),
-          },
-          {
             id: 'toggleShield',
             title: t('commandPalette.toggleShield'),
             category: t('commandPalette.categoryCommand'),
@@ -383,8 +377,14 @@ export function openCommandPalette() {
             run: async () => {
               const data = await api().search.allEngines();
               const list = data?.engines || [];
-              const names = list.map((e) => `${e.name} (${e.id})`).join('\n');
-              const choice = prompt(`${t('commandPalette.searchSetDefaultPrompt')}\n\n${names}`, data?.defaultEngine || 'duckduckgo');
+              if (!list.length) return;
+              const choices = list.map((e) => ({ value: e.id, label: `${e.name} (${e.id})` }));
+              const choice = await promptDialog({
+                title: t('commandPalette.searchSetDefault'),
+                message: t('commandPalette.searchSetDefaultPrompt'),
+                defaultValue: data?.defaultEngine || list[0].id,
+                choices,
+              });
               if (choice) {
                 const target = list.find((e) => e.id === choice.trim() || e.name.toLowerCase() === choice.trim().toLowerCase());
                 if (target) await api().search.setDefault(target.id);
@@ -1423,7 +1423,10 @@ export function openCommandPalette() {
       const executeItem = (item) => {
         closePopup();
         try {
-          item?.run?.();
+          const result = item?.run?.();
+          if (result && typeof result.catch === 'function') {
+            result.catch((error) => console.warn('[Ocrom] Command failed.', error));
+          }
         } catch (error) {
           console.warn('[Ocrom] Command failed.', error);
         }
@@ -1529,12 +1532,20 @@ export function openCommandPalette() {
         renderList();
       });
 
+      const updateSelection = () => {
+        for (const child of listContainer.querySelectorAll('.row')) {
+          child.classList.toggle('rowSelected', child.dataset.index === String(selectedIndex));
+        }
+        const activeRow = listContainer.querySelector('.rowSelected');
+        activeRow?.scrollIntoView({ block: 'nearest' });
+      };
+
       input.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowDown') {
           event.preventDefault();
           if (visibleItems.length > 0) {
             selectedIndex = (selectedIndex + 1) % visibleItems.length;
-            renderList();
+            updateSelection();
           }
           return;
         }
@@ -1542,7 +1553,7 @@ export function openCommandPalette() {
           event.preventDefault();
           if (visibleItems.length > 0) {
             selectedIndex = (selectedIndex - 1 + visibleItems.length) % visibleItems.length;
-            renderList();
+            updateSelection();
           }
           return;
         }
