@@ -29,12 +29,13 @@ html[data-compact="true"] .windowButtons {
 /* ---------------------------------------------------------- window buttons */
 
 .windowButtons {
-  position: relative;
+  position: absolute;
+  top: 0;
+  right: 2px;
   display: flex;
   align-items: center;
   gap: 0;
-  padding-right: 2px;
-  z-index: 2;
+  z-index: 5;
   flex: none;
   -webkit-app-region: no-drag;
 }
@@ -88,27 +89,32 @@ html[data-compact="true"] .windowButtons {
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  padding: 6px 8px 0;
+  padding: 6px 142px 0 8px;
   background: var(--bg);
   min-height: calc(var(--tabHeight) + 6px);
   contain: layout;
+}
+
+html[data-compact="true"] .tabstrip {
+  padding-right: 8px;
 }
 
 html[data-tabbar="hidden"] .tabstrip {
   display: none;
 }
 
-html[data-tabbar="hidden"] .windowButtons {
-  position: fixed;
-  top: 4px;
-  right: 4px;
+html[data-tabbar="hidden"] .toolbar,
+html[data-tabbar="bottom"] .toolbar {
+  padding-right: 142px;
 }
 
-html[data-tabbar="bottom"] .shell {
-  flex-direction: column-reverse;
+html[data-compact="true"][data-tabbar="hidden"] .toolbar,
+html[data-compact="true"][data-tabbar="bottom"] .toolbar {
+  padding-right: 8px;
 }
 
 html[data-tabbar="bottom"] .tabstrip {
+  order: 99;
   align-items: flex-start;
   padding: 0 8px 6px;
   border-top: 1px solid var(--borderSoft);
@@ -734,7 +740,7 @@ html[data-closeButton="always"] .tabClose {
   padding: 0 4px;
   border-radius: var(--radiusPill);
   background: var(--accent);
-  color: #fff;
+  color: var(--onAccent);
   font-size: 0.65em;
   font-weight: 700;
   display: flex;
@@ -1191,4 +1197,24 @@ html[data-theme="light"] .ecosystemMenuMark { filter: invert(1); }
 
 .tabSound.isPlaying svg {
   animation: hlTabAudioPulse 1.8s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+
+  .siteInfoCard {
+    margin-left: 8px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .findInput {
+    min-width: 100px;
+  }
+
+  .tab {
+    min-width: 64px;
+  }
 }

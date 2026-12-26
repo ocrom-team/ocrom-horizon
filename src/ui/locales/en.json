@@ -39,6 +39,7 @@
   },
   "action": {
     "ok": "OK",
+    "confirm": "Confirm",
     "cancel": "Cancel",
     "close": "Close",
     "remove": "Remove",
@@ -598,6 +599,7 @@
     "allTabsBookmarked": "All tabs bookmarked",
     "browsingDataCleared": "Browsing data successfully cleared",
     "noTabsToBookmark": "No tabs available to bookmark",
+    "noWebTabToClip": "No web tab available to clip",
     "noteCopied": "Note copied to clipboard",
     "noVideoFound": "No playable video found on this page",
     "pipEntered": "Entered Picture-in-Picture",

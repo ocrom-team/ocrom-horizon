@@ -174,3 +174,30 @@ export async function copyToClipboard(text, autoClearSeconds = 0) {
     console.warn('[Ocrom] Clipboard write failed:', e);
   }
 }
+
+export function safeImageUrl(src) {
+  const value = String(src ?? '').trim();
+  if (!value) return '';
+  if (/^(https?:|data:image\/|blob:|horizon:\/\/)/i.test(value)) return value;
+  return '';
+}
+
+export function safeIconImage(src, size = 14, fallbackSvg = '', radius = 2) {
+  const safeSrc = safeImageUrl(src);
+  if (!safeSrc) {
+    const wrap = el('span', { class: 'safeIconFallback' });
+    if (fallbackSvg) wrap.innerHTML = fallbackSvg;
+    return wrap;
+  }
+  const img = el('img', {
+    src: safeSrc,
+    alt: '',
+    style: { width: `${size}px`, height: `${size}px`, borderRadius: `${radius}px`, display: 'block', flexShrink: '0' },
+  });
+  img.addEventListener('error', () => {
+    const wrap = el('span', { class: 'safeIconFallback' });
+    if (fallbackSvg) wrap.innerHTML = fallbackSvg;
+    img.replaceWith(wrap);
+  });
+  return img;
+}

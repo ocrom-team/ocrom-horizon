@@ -104,13 +104,12 @@ export function bindFind(nodes) {
     if (tab) api().tab.findNext(tab.id);
   });
 
-  nodes.prev.addEventListener('click', async () => {
+  nodes.prev.addEventListener('click', () => {
     const tab = currentTab();
     if (!tab) return;
-    options.forward = false;
-    await api().tab.find(tab.id, input.value || previous, { ...options });
-    options.forward = true;
-    api().tab.findNext(tab.id);
+    const query = input.value || previous;
+    if (!query) return;
+    api().tab.find(tab.id, query, { forward: false, ...options });
   });
 
   nodes.close.addEventListener('click', () => closeFind());

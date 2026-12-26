@@ -1,7 +1,7 @@
-import { el, clear, formatBytes, formatTime, copyToClipboard, prettyUrl, hostOf } from './util.js';
+import { el, clear, formatBytes, formatTime, copyToClipboard, prettyUrl, hostOf, safeIconImage } from './util.js';
 import { icon } from './icons.js';
 import { t, currentLanguage } from './i18n.js';
-import { openModal, closeModal } from './modal.js';
+import { openModal, closeModal, confirmDialog } from './modal.js';
 import { toast } from './toast.js';
 import { get } from './store.js';
 import { currentTab } from './state.js';
@@ -30,18 +30,11 @@ function searchBox(onInput) {
 /* ------------------------------------------------------------- horizon store */
 
 export function openStore(initialTab = 'all') {
-  const activeId = initialTab.startsWith('store-') ? initialTab : `store-${initialTab}`;
+  const normalized = initialTab.startsWith('store-') ? initialTab.slice(6) : initialTab;
   openModal({
     title: t('store.title'),
     iconName: 'store',
-    activeId,
-    nav: [
-      { id: 'store-all', labelKey: 'store.all', icon: 'sparkles', render: () => renderHorizonStore('all') },
-      { id: 'store-themes', labelKey: 'store.themes', icon: 'palette', render: () => renderHorizonStore('themes') },
-      { id: 'store-extensions', labelKey: 'store.extensions', icon: 'puzzle', render: () => renderHorizonStore('extensions') },
-      { id: 'store-installed', labelKey: 'store.installed', icon: 'check', render: () => renderHorizonStore('installed') },
-      { id: 'store-studio', labelKey: 'store.studio', icon: 'brush', render: () => renderHorizonStore('studio') },
-    ],
+    nav: [{ id: 'store', labelKey: 'store.title', icon: 'store', render: () => renderHorizonStore(normalized || 'all') }],
   });
 }
 
@@ -118,14 +111,22 @@ function extensionsPage() {
             else if (result?.error) toast(t('extensions.installFailed'), 'error');
           },
         }, [el('span', { html: icon('upload') }), ` ${t('extensions.install')}`]),
-        el('button', {
-          class: 'button',
-          type: 'button',
-          onclick: async () => {
+        (() => {
+          const btn = el('button', { class: 'button', type: 'button' });
+          const syncUnpacked = () => {
+            const enabled = Boolean(get('extensions.allowUnpacked'));
+            btn.classList.toggle('primary', enabled);
+            btn.setAttribute('aria-pressed', String(enabled));
+            clear(btn);
+            btn.append(el('span', { html: icon('shield') }), ` ${t('extensions.allowUnpacked')}: ${enabled ? t('extensions.on') : t('extensions.off')}`);
+          };
+          syncUnpacked();
+          btn.addEventListener('click', async () => {
             await api().settings.set('extensions.allowUnpacked', !get('extensions.allowUnpacked'));
-            openExtensions();
-          },
-        }, [el('span', { html: icon('shield') }), ` ${t('extensions.allowUnpacked')}`]),
+            syncUnpacked();
+          });
+          return btn;
+        })(),
         el('button', {
           class: 'button',
           type: 'button',
@@ -194,7 +195,14 @@ function extensionRow(entry, reload) {
       el('button', { class: 'iconButton small', type: 'button', html: icon('external'), title: t('action.showFolder'), onclick: () => api().extensions.reveal(entry.id) }),
       entry.bundled
         ? null
-        : el('button', { class: 'iconButton small', type: 'button', html: icon('trash'), title: t('action.remove'), onclick: async () => {
+        : el('button', { class: 'iconButton small', type: 'button', html: icon('trash'), title: t('action.remove'), 'aria-label': t('action.remove'), onclick: async () => {
+          const ok = await confirmDialog({
+            title: t('action.remove'),
+            message: `${entry.name || entry.id}?`,
+            confirmLabel: t('action.remove'),
+            danger: true,
+          });
+          if (!ok) return;
           await api().extensions.uninstall(entry.id);
           reload();
         } }),
@@ -317,6 +325,13 @@ function historyPage() {
 
       const actionRow = el('div', { class: 'actionRow', style: { marginBottom: '12px', flexWrap: 'wrap', gap: '8px' } }, [
         el('button', { class: 'button', type: 'button', onclick: async () => {
+          const ok = await confirmDialog({
+            title: t('history.clear'),
+            message: `${t('history.clear')}?`,
+            confirmLabel: t('action.remove'),
+            danger: true,
+          });
+          if (!ok) return;
           await api().history.clear();
           allEntries = [];
           paint();
@@ -593,13 +608,17 @@ function bookmarksPage() {
           title.addEventListener('change', () => {
             if (originalIndex >= 0) {
               items[originalIndex].title = title.value;
-              save(items);
+              api().settings.set('data.bookmarks', items);
             }
           });
           url.addEventListener('change', () => {
             if (originalIndex >= 0) {
               items[originalIndex].url = url.value;
-              save(items);
+              api().settings.set('data.bookmarks', items);
+              lastFilteredUrls = items.filter((entry) => {
+                if (!currentFilter) return true;
+                return (entry.title || '').toLowerCase().includes(currentFilter) || (entry.url || '').toLowerCase().includes(currentFilter);
+              }).map((entry) => entry.url).filter(Boolean);
             }
           });
           list.append(
@@ -683,6 +702,14 @@ function bookmarksPage() {
           await api().bookmarks.openUrls(lastFilteredUrls);
         } }, [el('span', { html: icon('external') }), ` ${t('bookmarks.openMatching')}`]),
         el('button', { class: 'button', type: 'button', onclick: async () => {
+          if (!lastFilteredUrls.length) return;
+          const ok = await confirmDialog({
+            title: t('bookmarks.removeMatching'),
+            message: `${t('bookmarks.removeMatching')} (${lastFilteredUrls.length})?`,
+            confirmLabel: t('action.remove'),
+            danger: true,
+          });
+          if (!ok) return;
           const res = await api().bookmarks.removeUrls(lastFilteredUrls);
           if (res?.ok) paint(currentFilter);
         } }, [el('span', { html: icon('trash') }), ` ${t('bookmarks.removeMatching')}`]),
@@ -921,7 +948,7 @@ function downloadsPage() {
         });
 
         const totalSize = filtered.reduce((sum, entry) => sum + (Number(entry.totalBytes) || Number(entry.receivedBytes) || 0), 0);
-        summaryBadge.textContent = t('downloads.summaryCount', { count: filtered.length, size: formatBytes(totalSize) });
+        summaryBadge.textContent = t('downloads.summaryCount', { count: filtered.length, size: formatBytes(totalSize) || '0 B' });
 
         if (!filtered.length) {
           list.append(el('div', { class: 'empty', text: t('downloads.empty') }));
@@ -1080,6 +1107,13 @@ function cookieInspectorPage(targetUrl) {
         class: 'button',
         type: 'button',
         onclick: async () => {
+          const ok = await confirmDialog({
+            title: t('siteInfo.clearSiteCookies'),
+            message: `${t('siteInfo.clearSiteCookies')} (${hostOf(targetUrl) || targetUrl})?`,
+            confirmLabel: t('action.remove'),
+            danger: true,
+          });
+          if (!ok) return;
           await api().site.clearCookies(targetUrl);
           toast(t('toast.allCookiesCleared'), 'success');
           paint();
@@ -1120,11 +1154,14 @@ function cookieInspectorPage(targetUrl) {
             class: 'iconButton small',
             type: 'button',
             html: icon('eye'),
-            title: t('siteInfo.copyValue'),
+            title: t('siteInfo.cookieValue'),
+            'aria-label': t('siteInfo.cookieValue'),
+            'aria-pressed': 'false',
             onclick: () => {
               revealed = !revealed;
               valueText.textContent = revealed ? cookie.value : '••••••••••••••••';
               toggleRevealBtn.innerHTML = icon(revealed ? 'eyeOff' : 'eye');
+              toggleRevealBtn.setAttribute('aria-pressed', String(revealed));
             },
           });
 
@@ -1133,6 +1170,7 @@ function cookieInspectorPage(targetUrl) {
             type: 'button',
             html: icon('copy'),
             title: t('siteInfo.copyValue'),
+            'aria-label': t('siteInfo.copyValue'),
             onclick: () => {
               copyToClipboard(cookie.value);
               toast(t('toast.cookieValueCopied'), 'info');
@@ -1144,6 +1182,7 @@ function cookieInspectorPage(targetUrl) {
             type: 'button',
             html: icon('trash'),
             title: t('siteInfo.deleteCookie'),
+            'aria-label': t('siteInfo.deleteCookie'),
             onclick: async () => {
               await api().site.deleteCookie({ url: targetUrl, name: cookie.name, domain: cookie.domain, path: cookie.path });
               allCookies = allCookies.filter((c) => !(c.name === cookie.name && c.domain === cookie.domain && c.path === cookie.path));
@@ -1158,7 +1197,13 @@ function cookieInspectorPage(targetUrl) {
           ];
           if (cookie.secure) badges.push(el('span', { class: 'statusTag active', text: t('siteInfo.cookieSecure') }));
           if (cookie.httpOnly) badges.push(el('span', { class: 'statusTag', text: t('siteInfo.cookieHttpOnly') }));
-          if (cookie.expirationDate) badges.push(el('span', { class: 'statusTag', text: `${t('siteInfo.cookieExpires')}: ${cookie.expirationDate}` }));
+          if (cookie.expirationDate) {
+            const expMs = Number(cookie.expirationDate) * 1000;
+            const formatted = Number.isFinite(expMs) && expMs > 0
+              ? new Intl.DateTimeFormat(currentLanguage(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(expMs))
+              : String(cookie.expirationDate);
+            badges.push(el('span', { class: 'statusTag', text: `${t('siteInfo.cookieExpires')}: ${formatted}` }));
+          }
 
           const row = el('div', { class: 'option cookieRow', style: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '10px 14px' } }, [
             el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, [
@@ -1427,10 +1472,16 @@ function aboutPage() {
 /* ----------------------------------------------------------- task manager */
 
 export function openTaskManager() {
-  openModal({ title: t('taskManager.title'), iconName: 'cpu', nav: [taskManagerPage()] });
+  let stopTimer = null;
+  openModal({
+    title: t('taskManager.title'),
+    iconName: 'cpu',
+    nav: [taskManagerPage((fn) => { stopTimer = fn; })],
+    onClose: () => stopTimer?.(),
+  });
 }
 
-function taskManagerPage() {
+function taskManagerPage(registerCleanup) {
   return {
     id: 'taskManager',
     icon: 'cpu',
@@ -1445,42 +1496,17 @@ function taskManagerPage() {
       let sortBy = 'memory';
       let timer = null;
 
-      const refresh = async () => {
-        const data = await api().app.metrics();
-        if (!data) return;
+      const memValue = el('strong', { text: '—' });
+      const procValue = el('strong', { text: '—' });
+      const tabValue = el('strong', { text: '—' });
+      const saverValue = el('strong', { text: '—' });
 
-        clear(summaryCard);
-        const memStat = el('div', { class: 'taskStat' }, [
-          el('span', { text: `${t('taskManager.totalMemory')}: ` }),
-          el('strong', { text: formatBytes(data.totalMemoryKB * 1024) }),
-        ]);
-        const procStat = el('div', { class: 'taskStat' }, [
-          el('span', { text: `${t('taskManager.processes')}: ` }),
-          el('strong', { text: String(data.processCount) }),
-        ]);
-        const tabStat = el('div', { class: 'taskStat' }, [
-          el('span', { text: `${t('taskManager.tabs')}: ` }),
-          el('strong', { text: String(data.tabCount) }),
-        ]);
-
-        const saverStats = await api().tabs.memorySaverStats?.();
-        const saverStat = el('div', { class: 'taskStat', title: t('taskManager.memorySaverTooltip') }, [
-          el('span', { text: `${t('taskManager.memorySaver')}: ` }),
-          el('strong', {
-            text: saverStats?.sleepingCount > 0
-              ? `${saverStats.sleepingCount} ${t('taskManager.sleepingTabs')} (~${saverStats.estimatedSavedMB} MB)`
-              : (saverStats?.enabled ? t('taskManager.active') : t('taskManager.inactive')),
-          }),
-        ]);
-
-        const refreshBtn = el('button', {
-          class: 'button',
-          type: 'button',
-          style: { marginLeft: 'auto' },
-          onclick: () => refresh(),
-        }, [el('span', { html: icon('refresh') }), ` ${t('taskManager.refresh')}`]);
-
-        const sleepOthersBtn = el('button', {
+      summaryCard.append(
+        el('div', { class: 'taskStat' }, [el('span', { text: `${t('taskManager.totalMemory')}: ` }), memValue]),
+        el('div', { class: 'taskStat' }, [el('span', { text: `${t('taskManager.processes')}: ` }), procValue]),
+        el('div', { class: 'taskStat' }, [el('span', { text: `${t('taskManager.tabs')}: ` }), tabValue]),
+        el('div', { class: 'taskStat', title: t('taskManager.memorySaverTooltip') }, [el('span', { text: `${t('taskManager.memorySaver')}: ` }), saverValue]),
+        el('button', {
           class: 'button',
           type: 'button',
           onclick: async () => {
@@ -1488,24 +1514,43 @@ function taskManagerPage() {
             if (count > 0) toast(t('toast.sleptOthers', { count }), 'info');
             refresh();
           },
-        }, [el('span', { html: icon('moon') }), ` ${t('taskManager.sleepAll')}`]);
-
-        const wakeAllBtn = el('button', {
+        }, [el('span', { html: icon('moon') }), ` ${t('taskManager.sleepAll')}`]),
+        el('button', {
           class: 'button',
           type: 'button',
           onclick: async () => {
             await api().tabs.wakeAll();
             refresh();
           },
-        }, [el('span', { html: icon('sun') }), ` ${t('taskManager.wakeAll')}`]);
-
-        const copyReportBtn = el('button', {
+        }, [el('span', { html: icon('sun') }), ` ${t('taskManager.wakeAll')}`]),
+        el('button', {
           class: 'button',
           type: 'button',
           onclick: () => api().app.copyMetricsSummary(),
-        }, [el('span', { html: icon('copy') }), ` ${t('taskManager.copyReport')}`]);
+        }, [el('span', { html: icon('copy') }), ` ${t('taskManager.copyReport')}`]),
+        el('button', {
+          class: 'button',
+          type: 'button',
+          style: { marginLeft: 'auto' },
+          onclick: () => refresh(),
+        }, [el('span', { html: icon('refresh') }), ` ${t('taskManager.refresh')}`]),
+      );
 
-        summaryCard.append(memStat, procStat, tabStat, saverStat, sleepOthersBtn, wakeAllBtn, copyReportBtn, refreshBtn);
+      let refreshSeq = 0;
+      const refresh = async () => {
+        const seq = ++refreshSeq;
+        const [data, saverStats] = await Promise.all([
+          api().app.metrics(),
+          api().tabs.memorySaverStats?.() ?? Promise.resolve(null),
+        ]);
+        if (!data || seq !== refreshSeq) return;
+
+        memValue.textContent = formatBytes(data.totalMemoryKB * 1024) || '0 B';
+        procValue.textContent = String(data.processCount);
+        tabValue.textContent = String(data.tabCount);
+        saverValue.textContent = saverStats?.sleepingCount > 0
+          ? `${saverStats.sleepingCount} ${t('taskManager.sleepingTabs')} (~${saverStats.estimatedSavedMB} MB)`
+          : (saverStats?.enabled ? t('taskManager.active') : t('taskManager.inactive'));
 
         clear(list);
         let items = data.processes || [];
@@ -1663,14 +1708,10 @@ function taskManagerPage() {
 
       refresh();
       timer = setInterval(refresh, 2500);
-
-      const observer = new MutationObserver(() => {
-        if (!document.body.contains(container)) {
-          clearInterval(timer);
-          observer.disconnect();
-        }
+      registerCleanup?.(() => {
+        if (timer) clearInterval(timer);
+        timer = null;
       });
-      observer.observe(document.body, { childList: true, subtree: true });
 
       return container;
     },
@@ -1880,6 +1921,13 @@ function readingListPage(mode = 'unread') {
             class: 'button',
             type: 'button',
             onclick: async () => {
+              const ok = await confirmDialog({
+                title: t('readingList.clearRead'),
+                message: `${t('readingList.clearRead')}?`,
+                confirmLabel: t('action.remove'),
+                danger: true,
+              });
+              if (!ok) return;
               await api().readingList.clearRead();
               refresh();
             },
@@ -2046,6 +2094,22 @@ function clearDataPage() {
             else if (range === 'week') since = now - 7 * 86400 * 1000;
             else if (range === 'month') since = now - 30 * 86400 * 1000;
 
+            const anySelected = optHistory.checkbox.checked
+              || optCookies.checkbox.checked
+              || optCache.checkbox.checked
+              || optStorage.checkbox.checked
+              || optDownloads.checkbox.checked
+              || optClosed.checkbox.checked;
+            if (!anySelected) return;
+
+            const ok = await confirmDialog({
+              title: t('clearData.action'),
+              message: `${t('clearData.action')}?`,
+              confirmLabel: t('clearData.action'),
+              danger: true,
+            });
+            if (!ok) return;
+
             await api().data.clear({
               history: optHistory.checkbox.checked,
               cookies: optCookies.checkbox.checked,
@@ -2079,27 +2143,45 @@ function escapeNoteHtml(text) {
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 function formatNoteInline(text) {
+  const tokens = [];
+  const stash = (html) => {
+    const idx = tokens.length;
+    tokens.push(html);
+    return `\u0000${idx}\u0000`;
+  };
+
   let res = escapeNoteHtml(text);
-  res = res.replace(/`([^`]+)`/g, '<code>$1</code>');
+  res = res.replace(/`([^`]+)`/g, (_, code) => stash(`<code>${code}</code>`));
+  res = res.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => stash(`<a href="${url}" class="noteLink" data-url="${url}">${label}</a>`));
   res = res.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   res = res.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-  res = res.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" class="noteLink" data-url="$2">$1</a>');
+  res = res.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] ?? '');
   return res;
 }
 
 function renderNoteMarkdown(raw) {
-  if (!raw || !raw.trim()) return `<p><em>${t('notes.emptyPreview')}</em></p>`;
+  if (!raw || !raw.trim()) return `<p><em>${escapeNoteHtml(t('notes.emptyPreview'))}</em></p>`;
   const lines = raw.split(/\r?\n/);
   const htmlLines = [];
   let inCodeBlock = false;
+  let inList = false;
   let codeBuffer = [];
+
+  const closeList = () => {
+    if (inList) {
+      htmlLines.push('</ul>');
+      inList = false;
+    }
+  };
 
   for (const line of lines) {
     if (line.trim().startsWith('```')) {
+      closeList();
       if (inCodeBlock) {
         htmlLines.push(`<pre><code>${escapeNoteHtml(codeBuffer.join('\n'))}</code></pre>`);
         codeBuffer = [];
@@ -2114,18 +2196,30 @@ function renderNoteMarkdown(raw) {
       continue;
     }
 
+    if (line.startsWith('- ') || line.startsWith('* ')) {
+      if (line.startsWith('- [ ] ') || line.startsWith('* [ ] ')) {
+        closeList();
+        htmlLines.push(`<div class="noteTodo"><input type="checkbox" disabled /> ${formatNoteInline(line.slice(6))}</div>`);
+      } else if (line.startsWith('- [x] ') || line.startsWith('* [x] ') || line.startsWith('- [X] ') || line.startsWith('* [X] ')) {
+        closeList();
+        htmlLines.push(`<div class="noteTodo done"><input type="checkbox" checked disabled /> <s>${formatNoteInline(line.slice(6))}</s></div>`);
+      } else {
+        if (!inList) {
+          htmlLines.push('<ul>');
+          inList = true;
+        }
+        htmlLines.push(`<li>${formatNoteInline(line.slice(2))}</li>`);
+      }
+      continue;
+    }
+
+    closeList();
     if (line.startsWith('# ')) {
       htmlLines.push(`<h1>${formatNoteInline(line.slice(2))}</h1>`);
     } else if (line.startsWith('## ')) {
       htmlLines.push(`<h2>${formatNoteInline(line.slice(3))}</h2>`);
     } else if (line.startsWith('### ')) {
       htmlLines.push(`<h3>${formatNoteInline(line.slice(4))}</h3>`);
-    } else if (line.startsWith('- [ ] ') || line.startsWith('* [ ] ')) {
-      htmlLines.push(`<div class="noteTodo"><input type="checkbox" disabled /> ${formatNoteInline(line.slice(6))}</div>`);
-    } else if (line.startsWith('- [x] ') || line.startsWith('* [x] ') || line.startsWith('- [X] ')) {
-      htmlLines.push(`<div class="noteTodo done"><input type="checkbox" checked disabled /> <s>${formatNoteInline(line.slice(6))}</s></div>`);
-    } else if (line.startsWith('- ') || line.startsWith('* ')) {
-      htmlLines.push(`<li>${formatNoteInline(line.slice(2))}</li>`);
     } else if (line.trim() === '') {
       htmlLines.push('<br />');
     } else {
@@ -2133,6 +2227,7 @@ function renderNoteMarkdown(raw) {
     }
   }
 
+  closeList();
   if (inCodeBlock && codeBuffer.length) {
     htmlLines.push(`<pre><code>${escapeNoteHtml(codeBuffer.join('\n'))}</code></pre>`);
   }
@@ -2141,14 +2236,16 @@ function renderNoteMarkdown(raw) {
 }
 
 export function openNotes() {
+  let onCloseFlush = null;
   openModal({
     title: t('notes.title'),
     iconName: 'notes',
-    nav: [notesPage()],
+    nav: [notesPage((fn) => { onCloseFlush = fn; })],
+    onClose: () => onCloseFlush?.(),
   });
 }
 
-function notesPage() {
+function notesPage(registerCleanup) {
   return {
     id: 'notes',
     icon: 'notes',
@@ -2322,15 +2419,37 @@ function notesPage() {
       const listCard = el('div', { class: 'notesList card' });
       sidebar.append(newBtn, clipTabBtn, saveAllTabsBtn, fromClipboardBtn, backupRow, exportRow, searchInput, listMetaRow, listCard);
 
+      let pendingNote = null;
+      const cancelSave = () => {
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        pendingNote = null;
+      };
+      const flushSave = async () => {
+        if (!saveTimer && !pendingNote) return;
+        const target = pendingNote;
+        cancelSave();
+        if (target) {
+          target.updatedAt = Date.now();
+          await api().notes.save(target);
+        }
+      };
       const scheduleSave = () => {
         if (!activeNote) return;
+        const target = activeNote;
+        pendingNote = target;
         if (saveTimer) clearTimeout(saveTimer);
         saveTimer = setTimeout(async () => {
-          activeNote.updatedAt = Date.now();
-          await api().notes.save(activeNote);
+          saveTimer = null;
+          pendingNote = null;
+          target.updatedAt = Date.now();
+          await api().notes.save(target);
           paintList();
         }, 300);
       };
+      registerCleanup?.(() => void flushSave());
 
       const paintEditor = () => {
         clear(editorArea);
@@ -2372,7 +2491,7 @@ function notesPage() {
               scheduleSave();
               paintEditor();
             } else {
-              toast(t('toast.noTabsToBookmark'), 'warning');
+              toast(t('toast.noWebTabToClip'), 'warning');
             }
           },
         }, [el('span', { html: icon('link') }), ` ${t('notes.insertTabLink')}`]);
@@ -2514,6 +2633,7 @@ function notesPage() {
               message: `${t('notes.deleteNote')} "${activeNote.title || ''}"?`,
             });
             if (confirmed) {
+              if (pendingNote && pendingNote.id === activeNote.id) cancelSave();
               await api().notes.delete(activeNote.id);
               await loadNotes();
             }
@@ -2599,7 +2719,8 @@ function notesPage() {
           const snippetRow = el('div', { class: 'noteItemSnippet', text: snippetText || '...' });
 
           itemNode.append(titleRow, timeRow, snippetRow);
-          itemNode.onclick = () => {
+          itemNode.onclick = async () => {
+            if (activeNote && activeNote.id !== item.id) await flushSave();
             activeNote = item;
             paintList();
             paintEditor();
@@ -2968,11 +3089,9 @@ function tabStashPage() {
           (stash.tabs || []).forEach((tab, index) => {
             const tabRow = el('div', { class: 'stashTabRow' });
 
-            const iconHtml = tab.favicon
-              ? `<img src="${tab.favicon}" alt="" style="width:14px;height:14px;border-radius:2px" onerror="this.outerHTML='${icon('globe')}'" />`
-              : icon('globe');
-
-            const tabIcon = el('span', { class: 'stashTabIcon', html: iconHtml });
+            const tabIcon = el('span', { class: 'stashTabIcon' }, [
+              safeIconImage(tab.favicon, 14, icon('globe'), 2),
+            ]);
             const tabInfo = el('div', { class: 'stashTabInfo' }, [
               el('span', { class: 'stashTabTitle', text: tab.title || tab.url }),
               el('span', { class: 'stashTabUrl', text: prettyUrl(tab.url) }),
@@ -3567,7 +3686,7 @@ function tabGroupsPage() {
             memberTabs.forEach((tab) => {
               const row = el('div', { class: 'tabGroupRow', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', background: 'var(--surfaceAlt)', border: '1px solid var(--borderSoft)' } });
               const tabMeta = el('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', cursor: 'pointer', flex: '1' } }, [
-                el('span', { html: tab.favicon ? `<img src="${tab.favicon}" width="14" height="14" style="vertical-align:middle;" />` : icon('globe') }),
+                el('span', {}, [safeIconImage(tab.favicon, 14, icon('globe'), 2)]),
                 el('span', { text: tab.title || tab.url, style: { fontWeight: '500', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }),
               ]);
               tabMeta.addEventListener('click', async () => {
@@ -3815,7 +3934,7 @@ function renderLoginEditor(container, item, onSaved, onCancel) {
       toast(t(isEdit ? 'toast.passwordUpdated' : 'toast.passwordSaved'), 'success');
       onSaved();
     } else {
-      toast(res?.error || 'Save failed', 'danger');
+      toast(res?.error || 'Save failed', 'error');
     }
   });
 
@@ -4975,10 +5094,11 @@ function accountProvidersPage() {
         const status = await api().account.getStatus();
 
         const providerSelect = el('select', { class: 'select' }, [
+          el('option', { value: 'neocrom', text: 'Ocrom ID' }),
           el('option', { value: 'horizon', text: t('account.providerHorizon') }),
           el('option', { value: 'supabase', text: t('account.providerSupabase') }),
         ]);
-        providerSelect.value = status.provider || 'horizon';
+        providerSelect.value = status.provider || 'neocrom';
 
         const supabaseUrlInput = el('input', {
           class: 'textInput wide',
@@ -5151,7 +5271,7 @@ function sitePermissionsPage() {
 
         if (activeSubTab === 'permissions') {
           const allSites = (await api().site.allPermissions()) || {};
-          let origins = Object.keys(allSites);
+          let origins = Object.keys(allSites).filter((o) => Object.keys(allSites[o] || {}).length > 0);
           if (searchQuery) {
             origins = origins.filter((o) => o.toLowerCase().includes(searchQuery));
           }

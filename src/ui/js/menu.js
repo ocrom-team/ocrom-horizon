@@ -1,11 +1,12 @@
 import { openPopup, closePopup, row, separator, section, empty } from './popup.js';
 import { t } from './i18n.js';
-import { hostOf, el } from './util.js';
+import { hostOf, el, safeIconImage } from './util.js';
 import { icon } from './icons.js';
 import { currentTab, currentSettings } from './state.js';
 import { allTabs } from './tabs.js';
 import { toast } from './toast.js';
 import { openQrCode, openTabGroups } from './panels.js';
+import { promptDialog } from './modal.js';
 import { ecosystem, horizonGuide } from './ecosystem.js';
 import { get } from './store.js';
 
@@ -423,6 +424,8 @@ export function openTabMenu(tab, x, y) {
   openPopup({
     key: 'tabmenu',
     align: 'right',
+    x,
+    y,
     render: (card) => {
       card.append(
         section('menu.page'),
@@ -533,9 +536,13 @@ export function openTabMenu(tab, x, y) {
           iconName: 'layers',
           title: t('menu.groupNew'),
           onSelect: async () => {
-            const name = prompt(t('menu.groupNamePrompt'), '');
-            if (!name) return;
-            const result = await api().tabs.groupCreate({ name, color: '#bdbdbd' });
+            const name = await promptDialog({
+              title: t('menu.groupNew'),
+              message: t('menu.groupNamePrompt'),
+              defaultValue: '',
+            });
+            if (!name || !name.trim()) return;
+            const result = await api().tabs.groupCreate({ name: name.trim(), color: '#bdbdbd' });
             if (result) toast(t('menu.groupCreated'), 'success');
           },
         }),
@@ -545,8 +552,16 @@ export function openTabMenu(tab, x, y) {
           subtitle: tab.groupId ? t('menu.groupSetCurrent') : t('menu.groupSetNone'),
           onSelect: async () => {
             const groups = await api().tabs.groups();
-            const names = groups.map((g) => `${g.name} (${g.id})`).join('\n');
-            const choice = prompt(`${t('menu.groupSetPrompt')}\n\n${names}`, '');
+            if (!groups?.length) {
+              openTabGroups();
+              return;
+            }
+            const choice = await promptDialog({
+              title: t('menu.groupSet'),
+              message: t('menu.groupSetPrompt'),
+              defaultValue: tab.groupId || groups[0].id,
+              choices: groups.map((g) => ({ value: g.id, label: g.name })),
+            });
             if (!choice) return;
             await api().tabs.setGroup(tab.id, choice);
           },
@@ -824,7 +839,7 @@ export function openExtensionsButton() {
         for (const entry of list.slice(0, 8)) {
           card.append(
             row({
-              iconHtml: entry.iconUrl ? `<img src="${entry.iconUrl}" alt="" style="width:16px;height:16px;border-radius:3px;display:block" />` : null,
+              iconNode: entry.iconUrl ? safeIconImage(entry.iconUrl, 16, icon('puzzle'), 3) : null,
               iconName: entry.iconUrl ? null : 'puzzle',
               title: entry.name,
               subtitle: entry.error ? t('extensions.broken') : `v${entry.version}`,
@@ -869,6 +884,7 @@ export function openTabstripMenu() {
           title: t('menu.reopenClosed'),
           onSelect: () => api().tabs.reopen(),
         }),
+        separator(),
         row({
           iconName: 'archive',
           title: t('menu.tabStash'),
@@ -903,6 +919,7 @@ export function openTabstripMenu() {
           title: t('menu.ungroupAllTabs'),
           onSelect: () => api().tabs.ungroupAll(),
         }),
+        separator(),
         row({
           iconName: 'copy',
           title: t('menu.copyAllTabsMarkdown'),
@@ -919,27 +936,16 @@ export function openTabstripMenu() {
           onSelect: () => api().tabs.copyAllJson(),
         }),
         row({
-          iconName: 'volume',
-          title: t('menu.focusAudibleTab'),
-          onSelect: () => api().tabs.focusAudible(),
+          iconName: 'link',
+          title: t('menu.copyPinnedUrls'),
+          onSelect: () => api().tabs.copyPinnedUrls(),
         }),
         row({
           iconName: 'external',
           title: t('menu.openClipboardUrls'),
           onSelect: () => api().tabs.openClipboardUrls(),
         }),
-        row({
-          iconName: 'key',
-          title: t('menu.passwords'),
-          subtitle: 'Ctrl+Alt+P',
-          onSelect: () => window.dispatchEvent(new CustomEvent('horizon:openpanel', { detail: { panel: 'passwords' } })),
-        }),
-        row({
-          iconName: 'user',
-          title: t('menu.account'),
-          subtitle: 'Ctrl+Shift+A',
-          onSelect: () => window.dispatchEvent(new CustomEvent('horizon:openpanel', { detail: { panel: 'account' } })),
-        }),
+        separator(),
         row({
           iconName: 'archive',
           title: t('menu.stashAllTabs'),
@@ -972,38 +978,27 @@ export function openTabstripMenu() {
           },
         }),
         row({
-          iconName: 'minus',
-          title: t('menu.closeDuplicates'),
-          onSelect: () => api().tabs.closeDuplicates(),
-        }),
-        row({
-          iconName: 'globe',
-          title: t('menu.closeByDomain'),
-          onSelect: () => {
-            const cur = currentTab();
-            if (cur) api().tabs.closeByDomain(cur.id);
-          },
-        }),
-        row({
           iconName: 'pin',
           title: t('menu.unpinAllTabs'),
           onSelect: () => api().tabs.unpinAll(),
         }),
+        separator(),
         row({
-          iconName: 'link',
-          title: t('menu.copyPinnedUrls'),
-          onSelect: () => api().tabs.copyPinnedUrls(),
+          iconName: 'volume',
+          title: t('menu.focusAudibleTab'),
+          onSelect: () => api().tabs.focusAudible(),
         }),
         row({
-          iconName: 'minus',
-          title: t('menu.closeUngroupedTabs'),
-          onSelect: () => api().tabs.closeUngrouped(),
+          iconName: 'volumeOff',
+          title: t('menu.muteAllTabs'),
+          onSelect: () => api().tabs.muteAll(true),
         }),
         row({
-          iconName: 'moon',
-          title: t('menu.closeSleepingTabs'),
-          onSelect: () => api().tabs.closeSleeping(),
+          iconName: 'volume',
+          title: t('menu.unmuteAllTabs'),
+          onSelect: () => api().tabs.muteAll(false),
         }),
+        separator(),
         row({
           iconName: 'moon',
           title: t('menu.sleepAllInactive'),
@@ -1017,16 +1012,31 @@ export function openTabstripMenu() {
           title: t('menu.wakeAllTabs'),
           onSelect: () => api().tabs.wakeAll(),
         }),
+        separator(),
         row({
-          iconName: 'volumeOff',
-          title: t('menu.muteAllTabs'),
-          onSelect: () => api().tabs.muteAll(true),
+          iconName: 'minus',
+          title: t('menu.closeDuplicates'),
+          onSelect: () => api().tabs.closeDuplicates(),
         }),
         row({
-          iconName: 'volume',
-          title: t('menu.unmuteAllTabs'),
-          onSelect: () => api().tabs.muteAll(false),
+          iconName: 'globe',
+          title: t('menu.closeByDomain'),
+          onSelect: () => {
+            const cur = currentTab();
+            if (cur) api().tabs.closeByDomain(cur.id);
+          },
         }),
+        row({
+          iconName: 'minus',
+          title: t('menu.closeUngroupedTabs'),
+          onSelect: () => api().tabs.closeUngrouped(),
+        }),
+        row({
+          iconName: 'moon',
+          title: t('menu.closeSleepingTabs'),
+          onSelect: () => api().tabs.closeSleeping(),
+        }),
+        separator(),
         row({
           iconName: 'close',
           title: t('menu.closeAll'),

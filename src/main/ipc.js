@@ -688,9 +688,14 @@ export function installIpc() {
   handle('tabs:setGroup', (tabId, groupId, index = null) => {
     const tab = tabs.byId(tabId);
     if (!tab) return false;
-    const groups = sortedGroups();
-    const match = groups.find((g) => g.id === groupId || g.name === groupId);
-    tab.groupId = match ? match.id : (groupId ?? null);
+    if (groupId === null || groupId === undefined || groupId === '') {
+      tab.groupId = null;
+    } else {
+      const groups = sortedGroups();
+      const match = groups.find((g) => g.id === groupId || g.name === groupId);
+      if (!match) return false;
+      tab.groupId = match.id;
+    }
     tabs.scheduleSave();
     surface.send('tab:update', tab.snapshot());
     return true;
@@ -699,9 +704,14 @@ export function installIpc() {
   handle('tabs:groupMoveTab', (tabId, groupId, index = null) => {
     const tab = tabs.byId(tabId);
     if (!tab) return false;
-    const groups = sortedGroups();
-    const match = groupId ? groups.find((g) => g.id === groupId || g.name === groupId) : null;
-    tab.groupId = match ? match.id : (groupId ?? null);
+    if (groupId === null || groupId === undefined || groupId === '') {
+      tab.groupId = null;
+    } else {
+      const groups = sortedGroups();
+      const match = groups.find((g) => g.id === groupId || g.name === groupId);
+      if (!match) return false;
+      tab.groupId = match.id;
+    }
     tabs.scheduleSave();
     surface.send('tab:update', tab.snapshot());
     surface.send('tabs:sync', tabs.snapshot());
