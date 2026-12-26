@@ -2,56 +2,94 @@ import { el } from './util.js';
 import { icon } from './icons.js';
 import { t } from './i18n.js';
 
+const SHADOW_BUFFER = 32;
+const EXIT_MS = 110;
+
 let host = null;
 let shell = null;
 let closeHandler = null;
 let card = null;
 let currentKey = '';
 let cardObserver = null;
+let closeTimer = null;
+
+function prefersReducedMotion() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 function report() {
   if (!shell) return;
   const base = shell.offsetHeight;
+  if (host) host.style.top = `${base}px`;
   const extra = card ? card.offsetHeight : 0;
   window.horizon.layout.setChromeHeight(base);
-  window.horizon.layout.setPopupBottom(extra ? base + extra : 0);
+  window.horizon.layout.setPopupBottom(extra ? base + extra + SHADOW_BUFFER : 0);
 }
 
 export function bindShell(node) {
   shell = node;
   host = document.getElementById('popup');
+  host?.addEventListener('mousedown', (event) => {
+    if (event.target === host) closePopup();
+  });
   new ResizeObserver(() => report()).observe(shell);
   window.addEventListener('resize', () => report());
 }
 
 export function isOpen(key = '') {
-  return Boolean(card) && (!key || key === currentKey);
+  return Boolean(card) && !card.classList.contains('isClosing') && (!key || key === currentKey);
 }
 
-export function closePopup() {
+function finalizeClose(targetCard) {
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+  targetCard?.remove();
+  if (card === targetCard) {
+    card = null;
+    currentKey = '';
+    if (host) host.hidden = true;
+    report();
+  }
+}
+
+export function closePopup(immediate = false) {
   if (!card) return;
-  closeHandler?.();
+  const targetCard = card;
+  const handler = closeHandler;
   closeHandler = null;
   cardObserver?.disconnect();
   cardObserver = null;
-  card.remove();
-  card = null;
-  currentKey = '';
-  host.hidden = true;
-  report();
+  handler?.();
+
+  if (immediate === true || prefersReducedMotion() || targetCard.classList.contains('isClosing')) {
+    finalizeClose(targetCard);
+    return;
+  }
+
+  targetCard.classList.add('isClosing');
+  closeTimer = setTimeout(() => finalizeClose(targetCard), EXIT_MS);
 }
 
 /** Opens a surface directly beneath the toolbar. `render` receives its host node. */
 export function openPopup({ key = '', align = 'stretch', x, y, onClose, render }) {
-  if (card && currentKey === key) {
+  if (card && !card.classList.contains('isClosing') && currentKey === key) {
     closePopup();
     return null;
   }
-  closePopup();
+  closePopup(true);
 
+  if (shell && host) host.style.top = `${shell.offsetHeight}px`;
   host.hidden = false;
   card = el('div', {
-    class: align === 'right' ? 'popupCard menuCard' : align === 'left' ? 'popupCard menuCard menuCardLeft' : align === 'center' ? 'popupCard paletteCard' : 'popupCard',
+    class: align === 'right'
+      ? 'popupCard menuCard'
+      : align === 'left'
+        ? 'popupCard menuCard menuCardLeft'
+        : align === 'center'
+          ? 'popupCard paletteCard'
+          : 'popupCard',
   });
   if (typeof x === 'number' && typeof y === 'number') {
     const maxLeft = Math.max(8, window.innerWidth - 280);
@@ -60,6 +98,7 @@ export function openPopup({ key = '', align = 'stretch', x, y, onClose, render }
     card.style.top = `${Math.max(8, Math.min(y, Math.max(8, window.innerHeight - 120)))}px`;
     card.style.marginLeft = '0';
     card.style.marginRight = '0';
+    card.style.transformOrigin = 'top left';
   }
   host.append(card);
   currentKey = key;

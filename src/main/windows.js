@@ -73,6 +73,7 @@ export class BrowserSurface {
     this.window.webContents.loadURL('about:blank').catch(() => {});
 
     this.chromeView = new WebContentsView({ webPreferences: chromePreferences() });
+    this.chromeView.setBackgroundColor('#00000000');
     this.window.contentView.addChildView(this.chromeView);
     this.chromeView.setBounds({ x: 0, y: 0, width, height: this.chromeHeight });
 
@@ -185,8 +186,8 @@ export class BrowserSurface {
 
     this.chromeView.setVisible(true);
     const chromeTop = Math.min(Math.max(0, this.chromeHeight), height);
-    const edge = Math.min(Math.max(chromeTop, this.popupBottom), height);
-    this.chromeView.setBounds({ x: 0, y: 0, width, height: edge });
+    const chromeViewHeight = this.popupBottom > 0 ? height : chromeTop;
+    this.chromeView.setBounds({ x: 0, y: 0, width, height: chromeViewHeight });
     this.contentView?.setBounds({ x: 0, y: chromeTop, width, height: Math.max(0, height - chromeTop) });
   }
 
