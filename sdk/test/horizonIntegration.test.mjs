@@ -66,6 +66,22 @@ test('Ocrom ID sends bearer-authenticated requests directly to the new domain', 
   assert.deepEqual(profile, { handle: 'demo' });
 });
 
+test('Horizon reads its Insider channel separately from personalization', async () => {
+  const reports = [];
+  const service = new SyncService(async (url, options) => {
+    if (url.endsWith('/horizon/experience')) return Response.json({ settings: {}, items: [], insider: {
+      joined: 1, channels: { horizon: 'dev' }, features: [{ id: 8, product: 'horizon', feature: 'shortcuts', stage: 'dev' }],
+    } });
+    assert.ok(url.endsWith('/insider/telemetry'));
+    reports.push(JSON.parse(options.body));
+    return Response.json({ ok: true });
+  });
+  service.getSession = () => ({ provider: 'neocrom', token: 'native-test-token' });
+  assert.deepEqual(await service.ocromExperience('start_page'), { connected: true, items: [], channel: 'dev', shortcuts: true });
+  assert.deepEqual(reports[0], { product: 'horizon', release: 8, event: 'use' });
+  assert.equal(reports[1].event, 'duration');
+});
+
 test('the Horizon start page respects independent product data choices', async () => {
   const reports = [];
   const items = [{ id: 42, title: 'Sample game', category: 'game' }];
