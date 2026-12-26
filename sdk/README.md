@@ -30,6 +30,10 @@ Use `@neocrom/horizon-sdk/neocrom-id` from a Node.js developer tool. Call `creat
 
 The resulting token authorizes `profile(token)` and `pulseProject(token)`. The Pulse response contains the account's project ID and ingest endpoint when configured. The Pulse dashboard issues the separate ingest key for a game. Keep the developer token in the tool's secure storage and call `disconnect(token)` to revoke it. Extensions and shipped game builds should not receive this token.
 
+### Player sign-in for shipped games
+
+This SDK connection is for developer tools and always requests the `sdk` permission. Do not use it as a player login or package its token in a game. A game must use the Ocrom ID backend's separate game client scope, device approval flow, and game-specific API permissions. Tuffle's player API, token renewal, cloud-save revisions, multiplayer validation, CORS allowlist, and migration are documented in the [`ocrom` repository](https://github.com/ocrom-team/ocrom/blob/main/docs/tuffle-integration.md). The SDK deliberately does not mint or store Tuffle player tokens.
+
 ### 1. Scaffold a New Extension
 
 ```bash
