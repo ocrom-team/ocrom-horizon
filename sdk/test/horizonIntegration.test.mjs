@@ -149,3 +149,16 @@ test('design tokens stay synchronized between design/ and website/ and brand ass
     assert.ok(data.length > 0, `${rel} should exist and be non-empty`);
   }
 });
+
+test('account settings do not expose cloud provider selection', async () => {
+  const { SCHEMA } = await import('../../src/main/schema.js');
+  const panels = await readFile(new URL('../../src/ui/js/panels.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(panels, /accountProvidersPage|account\.tabProviders/);
+  for (const key of ['provider', 'serverUrl', 'supabaseUrl', 'supabaseAnonKey']) {
+    assert.equal(SCHEMA.find(option => option.key === 'account.' + key)?.internal, true);
+  }
+  for (const language of ['de', 'en']) {
+    const { account } = JSON.parse(await readFile(new URL('../../src/ui/locales/' + language + '.json', import.meta.url), 'utf8'));
+    assert.equal(account.tabProviders, undefined);
+  }
+});

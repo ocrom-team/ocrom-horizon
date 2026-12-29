@@ -66,12 +66,6 @@ export const SECTIONS = [
   { id: 'account', titleKey: 'settings.section.account', descKey: 'settings.account.desc', icon: 'user' },
 ];
 
-const syncProviders = [
-  { value: 'horizon', labelKey: 'settings.account.providerHorizon' },
-  { value: 'supabase', labelKey: 'settings.account.providerSupabase' },
-  { value: 'custom', labelKey: 'settings.account.providerCustom' },
-];
-
 const option = (key, type, fallback, extra = {}) => ({
   key,
   type,
@@ -858,12 +852,6 @@ export const SCHEMA = [
     descKey: 'settings.account.autoSyncDesc',
     section: 'account',
   }),
-  option('account.provider', 'select', 'horizon', {
-    labelKey: 'settings.account.provider',
-    descKey: 'settings.account.providerDesc',
-    section: 'account',
-    options: syncProviders,
-  }),
   option('account.syncBookmarks', 'bool', true, {
     labelKey: 'settings.account.syncBookmarks',
     descKey: 'settings.account.syncBookmarksDesc',
@@ -889,24 +877,10 @@ export const SCHEMA = [
     descKey: 'settings.account.syncSettingsDesc',
     section: 'account',
   }),
-  option('account.serverUrl', 'text', '', {
-    labelKey: 'settings.account.serverUrl',
-    descKey: 'settings.account.serverUrlDesc',
-    placeholder: 'https://ocrom.net/api/horizon/sync',
-    section: 'account',
-  }),
-  option('account.supabaseUrl', 'text', '', {
-    labelKey: 'settings.account.supabaseUrl',
-    descKey: 'settings.account.supabaseUrlDesc',
-    placeholder: 'https://your-project.supabase.co',
-    section: 'account',
-  }),
-  option('account.supabaseAnonKey', 'text', '', {
-    labelKey: 'settings.account.supabaseAnonKey',
-    descKey: 'settings.account.supabaseAnonKeyDesc',
-    placeholder: 'eyJhbGciOi...',
-    section: 'account',
-  }),
+  option('account.provider', 'text', '', { internal: true }),
+  option('account.serverUrl', 'text', '', { internal: true }),
+  option('account.supabaseUrl', 'text', '', { internal: true }),
+  option('account.supabaseAnonKey', 'text', '', { internal: true }),
   option('account.session', 'object', null, {
     internal: true,
   }),
