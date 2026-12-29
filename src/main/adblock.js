@@ -1,4 +1,5 @@
-import { app } from 'electron';
+import electron from 'electron';
+const app = typeof electron === 'object' && electron !== null ? electron.app : null;
 import { join } from 'node:path';
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { hostname, parseDomains, shouldFilter } from './adblock-rules.js';
