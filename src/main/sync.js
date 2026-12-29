@@ -483,10 +483,6 @@ export class SyncService extends EventEmitter {
     if (!patch || typeof patch !== 'object') return this.getStatus();
 
     if (patch.autoSync !== undefined) settings.set('account.autoSync', Boolean(patch.autoSync));
-    if (patch.provider !== undefined) settings.set('account.provider', String(patch.provider));
-    if (patch.serverUrl !== undefined) settings.set('account.serverUrl', String(patch.serverUrl));
-    if (patch.supabaseUrl !== undefined) settings.set('account.supabaseUrl', String(patch.supabaseUrl));
-    if (patch.supabaseAnonKey !== undefined) settings.set('account.supabaseAnonKey', String(patch.supabaseAnonKey));
     if (patch.syncBookmarks !== undefined) settings.set('account.syncBookmarks', Boolean(patch.syncBookmarks));
     if (patch.syncHistory !== undefined) settings.set('account.syncHistory', Boolean(patch.syncHistory));
     if (patch.syncReadingList !== undefined) settings.set('account.syncReadingList', Boolean(patch.syncReadingList));

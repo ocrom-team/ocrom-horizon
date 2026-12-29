@@ -4464,7 +4464,6 @@ export function openAccount(initialTab = 'account-status') {
       accountStatusPage(),
       accountDevicesPage(),
       accountSyncSettingsPage(),
-      accountProvidersPage(),
     ],
   });
 }
@@ -5074,95 +5073,6 @@ function accountSyncSettingsPage() {
       })();
 
       container.append(list);
-      return container;
-    },
-  };
-}
-
-function accountProvidersPage() {
-  return {
-    id: 'account-providers',
-    icon: 'globe',
-    labelKey: 'account.tabProviders',
-    render: () => {
-      const container = el('div');
-      container.append(head(t('account.tabProviders'), t('account.providerInfo')));
-
-      const card = el('div', { class: 'card', style: { padding: '16px' } });
-
-      (async () => {
-        const status = await api().account.getStatus();
-
-        const providerSelect = el('select', { class: 'select' }, [
-          el('option', { value: 'neocrom', text: 'Ocrom ID' }),
-          el('option', { value: 'horizon', text: t('account.providerHorizon') }),
-          el('option', { value: 'supabase', text: t('account.providerSupabase') }),
-        ]);
-        providerSelect.value = status.provider || 'neocrom';
-
-        const supabaseUrlInput = el('input', {
-          class: 'textInput wide',
-          type: 'url',
-          placeholder: 'https://your-project.supabase.co',
-          value: status.supabaseUrl || '',
-        });
-
-        const supabaseKeyInput = el('input', {
-          class: 'textInput wide',
-          type: 'text',
-          placeholder: 'eyJhbGciOi...',
-          value: get('account.supabaseAnonKey', '') || '',
-        });
-
-        const supabaseSection = el('div', {
-          style: {
-            display: providerSelect.value === 'supabase' ? 'flex' : 'none',
-            flexDirection: 'column',
-            gap: '12px',
-            marginTop: '12px',
-          },
-        }, [
-          el('div', { class: 'passwordsField' }, [
-            el('label', { text: t('account.supabaseUrl') }),
-            supabaseUrlInput,
-            el('div', { class: 'optionHint', text: t('account.supabaseUrlDesc') }),
-          ]),
-          el('div', { class: 'passwordsField' }, [
-            el('label', { text: t('account.supabaseAnonKey') }),
-            supabaseKeyInput,
-            el('div', { class: 'optionHint', text: t('account.supabaseAnonKeyDesc') }),
-          ]),
-        ]);
-
-        providerSelect.addEventListener('change', () => {
-          supabaseSection.style.display = providerSelect.value === 'supabase' ? 'flex' : 'none';
-        });
-
-        const saveBtn = el('button', {
-          class: 'button primary',
-          type: 'button',
-          style: { marginTop: '16px' },
-          onclick: async () => {
-            await api().account.updateConfig({
-              provider: providerSelect.value,
-              supabaseUrl: supabaseUrlInput.value.trim(),
-              supabaseAnonKey: supabaseKeyInput.value.trim(),
-            });
-            toast(t('toast.settingsSaved'), 'success');
-          },
-        }, [t('account.saveProviderSettings')]);
-
-        card.append(
-          el('div', { class: 'passwordsField' }, [
-            el('label', { text: t('account.tabProviders') }),
-            providerSelect,
-          ]),
-          supabaseSection,
-          saveBtn,
-        );
-      })();
-
-      container.append(card);
       return container;
     },
   };
