@@ -322,10 +322,10 @@ This guarantees:
 ## 6. Complete Example Extension
 
 A full, production-ready example extension demonstrating the SDK can be found in the repository at:
-[`examples/smart-reader`](file:///c:/Dev/Projects/Neocrom%20Horizon/examples/smart-reader)
+your extension directory
 
 To test it:
 ```bash
-npx horizon-sdk validate examples/smart-reader --strict
+npx horizon-sdk validate path/to/extension --strict
 ```
 Then load it as an unpacked extension in Neocrom Horizon!

@@ -223,7 +223,42 @@ async function renderExtensions() {
   clear(host);
   try {
     const entries = await api().extensions.list();
-    const enabled = entries.filter((entry) => entry.enabled);
+    const readOrder = () => {
+      try { return JSON.parse(localStorage.getItem('ocrom.extensionToolbar')) || { pinned: ['ocromadblock'] }; }
+      catch { return { pinned: ['ocromadblock'] }; }
+    };
+    const state = readOrder();
+    if (!Array.isArray(state.pinned)) state.pinned = ['ocromadblock'];
+    const persist = () => {
+      try { localStorage.setItem('ocrom.extensionToolbar', JSON.stringify(state)); } catch {}
+      renderExtensions();
+    };
+    const enabled = entries.filter(entry => entry.enabled);
+    const overflow = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = '⋯';
+    summary.setAttribute('aria-label', 'More extensions');
+    overflow.append(summary);
+    const drop = (element, target) => {
+      element.addEventListener('dragover', event => event.preventDefault());
+      element.addEventListener('drop', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const id = event.dataTransfer.getData('text/plain');
+        if (!enabled.some(e => e.id === id)) return;
+        state.pinned = state.pinned.filter(p => p !== id);
+        if (target !== null) {
+          const index = state.pinned.indexOf(target);
+          state.pinned.splice(index < 0 ? state.pinned.length : index, 0, id);
+        }
+        persist();
+      });
+    };
+    drop(overflow, null);
+    enabled.sort((a, b) => {
+      const ai = state.pinned.indexOf(a.id), bi = state.pinned.indexOf(b.id);
+      return (ai < 0 ? Infinity : ai) - (bi < 0 ? Infinity : bi) || a.name.localeCompare(b.name);
+    });
     for (const entry of enabled) {
       const info = await api().extensions.info(entry.id);
       const button = el('button', {

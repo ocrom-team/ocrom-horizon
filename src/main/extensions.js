@@ -7,6 +7,7 @@ import { settings } from './settings.js';
 import { EXTENSIONS_ROOT, EXTENSION_PRELOAD, safeJoin } from './resources.js';
 import { tabs } from './tabs.js';
 import { surface } from './windows.js';
+import { initializeAdblock } from './adblock.js';
 
 const REGISTRY_FILE = 'extensions.json';
 
@@ -218,6 +219,11 @@ export class ExtensionManager {
       this.installed.set(id, { ...entry, id, bundled: false, name: manifest.name, version: manifest.version ?? '0' });
     }
     this.enableBundledByDefault();
+    if (this.installed.has('ocromadblock') && initializeAdblock()) {
+      const enabled = this.enabledIds();
+      enabled.add('ocromadblock');
+      settings.set('extensions.enabled', [...enabled]);
+    }
     await this.loadAll();
   }
 
@@ -520,7 +526,10 @@ export class ExtensionManager {
         ...entry,
         enabled: this.live.has(entry.id),
         error: this.errors.get(entry.id) ?? null,
-        description: readDescription(entry.path),
+        usage: this.usage.get(entry.id) ?? { count: 0, lastUsed: null },
+        permissions: manifest?.permissions ?? [],
+        hosts: [...new Set([...(manifest?.host_permissions ?? []), ...(manifest?.content_scripts ?? []).flatMap(script => script.matches ?? [])])],
+        description: readDescription(entry.path) || manifest?.description || '',
         iconUrl: iconData.iconUrl,
       };
     });
