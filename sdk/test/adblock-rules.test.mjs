@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDomains, shouldFilter } from '../src/main/adblock-rules.js';
+import { parseDomains, shouldFilter } from '../../src/main/adblock-rules.js';
 
 const config = () => ({ enabled: true, allowlist: [], custom: [], downloaded: [] });
 const request = (url, initiator = 'https://news.example/') => ({ url, initiator, resourceType: 'script' });

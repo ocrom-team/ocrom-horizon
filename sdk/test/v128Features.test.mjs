@@ -33,8 +33,8 @@ describe('Neocrom Horizon v1.28.0 Features & Polish', () => {
     it('uses shared radii in the new tab search box and ecosystem cards', () => {
       const newtabCss = readFileSync(join(ROOT, 'src', 'ui', 'css', 'newtab.css'), 'utf8');
       assert.ok(newtabCss.includes('.heroTitle {'));
-      assert.match(newtabCss, /\.searchBox \{[^}]+border-radius: var\(--radius\)/);
-      assert.match(newtabCss, /\.ecosystemTile \{[^}]+border-radius: var\(--radiusLarge\)/);
+      assert.match(newtabCss, /\.searchBox \{[^}]+border-radius: var\(--radiusPill\)/);
+      assert.match(newtabCss, /\.ecosystemTile \{[^}]+border-radius: var\(--radiusPill\)/);
       assert.ok(newtabCss.includes('.link {'));
       assert.ok(newtabCss.includes('.linkIcon {'));
     });

@@ -199,8 +199,8 @@ describe('Neocrom Horizon v1.35.0 Features & Polish', () => {
 
     it('updates website/api/sync.js to v1.35.0', () => {
       const syncJs = readFileSync(join(ROOT, 'website', 'api', 'sync.js'), 'utf8');
-      const release = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-      assert.ok(syncJs.includes("version: '" + release + "'"));
+      assert.match(syncJs, /version:\s*packageVersion\b/);
+      assert.ok(syncJs.includes("require('../../package.json')"));
     });
   });
 });

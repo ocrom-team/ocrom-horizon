@@ -20,6 +20,7 @@ const {
 } = require('./_account');
 
 const crypto = require('node:crypto');
+const { version: packageVersion } = require('../../package.json');
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 
@@ -194,7 +195,7 @@ module.exports = async function handler(req, res) {
     return json(res, 200, {
       ok: true,
       service: 'horizon-sync',
-      version: '1.52.0',
+      version: packageVersion,
       provider: HAS_SUPABASE ? 'supabase-proxy' : 'serverless',
       time: new Date().toISOString(),
     });
