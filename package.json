@@ -1,7 +1,7 @@
 {
   "name": "ocrom-horizon",
   "productName": "Ocrom Horizon",
-  "version": "1.52.5",
+  "version": "1.53.0-beta.1",
   "description": "Ocrom Horizon — a private, customizable browser connected to Ocrom ID.",
   "main": "src/main/main.js",
   "type": "module",

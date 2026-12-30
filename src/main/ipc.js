@@ -1,3 +1,4 @@
+import { adblockStatus, configureAdblock, updateLists } from './adblock.js';
 import { ipcMain, dialog, shell, app, clipboard, BrowserWindow, nativeImage } from 'electron';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -11,6 +11,7 @@ const { contextBridge, ipcRenderer } = require('electron');
  */
 contextBridge.exposeInMainWorld('horizonExtension', {
   isExtensionPopup: true,
+  adblock: (action, value) => ipcRenderer.invoke('ocrom-adblock:control', action, value),
   closePopup: () => ipcRenderer.invoke('extension:closePopup'),
   getManifest: () => ipcRenderer.invoke('extension:getSelfManifest'),
 });

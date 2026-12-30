@@ -57,28 +57,53 @@ function extensionsPage() {
       const summaryBadge = el('span', { class: 'rowAside', style: { marginLeft: 'auto', fontWeight: '500' } });
       let allEntries = [];
       let filterText = '';
+      let status = 'all';
+      let sort = 'name';
+      const selected = new Set();
+      const label = (en, de) => currentLanguage() === 'de' ? de : en;
+      const choice = (options, change, aria) => {
+        const select = el('select', { class: 'textInput', 'aria-label': aria });
+        for (const [value, title] of options) select.append(el('option', { value, text: title }));
+        select.onchange = () => { change(select.value); paint(); };
+        return select;
+      };
 
       const paint = () => {
         clear(list);
         const activeCount = allEntries.filter((e) => e.enabled).length;
         summaryBadge.textContent = t('extensions.summaryCount', { active: activeCount, total: allEntries.length });
         const filtered = allEntries.filter((entry) => {
+          if (status === 'active' && !entry.enabled || status === 'inactive' && entry.enabled
+            || status === 'error' && !entry.error) return false;
           if (!filterText) return true;
           return (entry.name || '').toLowerCase().includes(filterText)
             || (entry.description || '').toLowerCase().includes(filterText)
             || (entry.id || '').toLowerCase().includes(filterText);
+        });
+        filtered.sort((a, b) => {
+          if (sort === 'usage') return (b.usage?.count ?? 0) - (a.usage?.count ?? 0) || a.name.localeCompare(b.name);
+          if (sort === 'permissions') return (b.permissions?.length ?? 0) - (a.permissions?.length ?? 0) || a.name.localeCompare(b.name);
+          return a.name.localeCompare(b.name);
         });
         if (!filtered.length) {
           list.append(el('div', { class: 'empty', text: filterText ? t('extensions.noMatch') : t('extensions.none') }));
           return;
         }
         for (const entry of filtered) {
-          list.append(extensionRow(entry, load));
+          const duplicate = allEntries.some(other => other.id !== entry.id
+            && other.name.trim().toLowerCase() === entry.name.trim().toLowerCase());
+          const row = extensionRow(entry, load, duplicate);
+          const check = el('input', { type: 'checkbox', 'aria-label': entry.name });
+          check.checked = selected.has(entry.id);
+          check.onchange = () => check.checked ? selected.add(entry.id) : selected.delete(entry.id);
+          row.prepend(check);
+          list.append(row);
         }
       };
 
       const load = async () => {
         allEntries = (await api().extensions.list()) || [];
+        for (const id of selected) if (!allEntries.some(entry => entry.id === id)) selected.delete(id);
         paint();
       };
 
@@ -161,7 +186,7 @@ function entryName(list, id) {
   return list?.find((entry) => entry.id === id)?.name ?? id;
 }
 
-function extensionRow(entry, reload) {
+function extensionRow(entry, reload, duplicate = false) {
   const toggle = el('button', { class: 'switch', type: 'button', role: 'switch', 'aria-checked': String(entry.enabled) });
   toggle.addEventListener('click', async () => {
     toggle.disabled = true;

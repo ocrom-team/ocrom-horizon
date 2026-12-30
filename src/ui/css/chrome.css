@@ -1218,3 +1218,10 @@ html[data-theme="light"] .ecosystemMenuMark { filter: invert(1); }
     min-width: 64px;
   }
 }
+
+/* Extension overflow */
+#extensionToolbar details { position: relative; }
+#extensionToolbar summary { cursor: pointer; list-style: none; padding: 6px; }
+#extensionToolbar details[open] > div { position: relative; }
+#extensionToolbar details[open] { z-index: 20; }
+#extensionToolbar details[open] > div { display: flex; gap: 8px; align-items: center; background: var(--surface, #282832); padding: 4px; }

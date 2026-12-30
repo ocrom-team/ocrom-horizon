@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Ocrom AdBlock",
+  "version": "1.0.0",
+  "description": "Local ad and tracker filtering for Horizon.",
+  "action": {
+    "default_title": "Ocrom AdBlock",
+    "default_popup": "popup.html"
+  }
+}

@@ -1,3 +1,4 @@
+import { filterAdRequest } from './adblock.js';
 import electron from 'electron';
 const shell = typeof electron === 'object' && electron !== null ? electron.shell : null;
 import { NAVIGABLE_SCHEMES, NEVER_UPGRADE, SCHEME } from './constants.js';
